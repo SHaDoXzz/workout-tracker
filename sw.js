@@ -5,12 +5,13 @@
    It only handles requests inside its own folder and only reads, writes or
    deletes caches named "workout-tracker-…", so other sites on the same
    github.io address (a game, say) are never affected. */
+const VERSION = '1.1';      // bump on every release so phones fetch the new app
 const PREFIX = 'workout-tracker-';
-const CACHE = PREFIX + 'v1';
+const CACHE = PREFIX + VERSION;
 const SHELL = './index.html';
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.add(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then((c) => c.add(new Request(SHELL, { cache: 'reload' }))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
