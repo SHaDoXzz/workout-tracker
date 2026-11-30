@@ -426,25 +426,45 @@ td.num, th.num { text-align: right; white-space: nowrap; }
 .anim { margin: 0; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); padding: 8px 8px 10px; }
 .anim svg { width: 100%; height: auto; display: block; }
 .anim figcaption { font-size: 12.5px; color: var(--muted); text-align: center; margin-top: 2px; }
-.sk { max-height: 230px; }
+.sk { max-height: 260px; }
+.sk-fig { position: relative; }
+.sk-phase { position: absolute; top: 10px; left: 12px; font: 650 12.5px/1 var(--font); color: var(--muted); pointer-events: none; }
+.sk-phase:empty { display: none; }
 .sk-floor { stroke: var(--line-2); stroke-width: 2; }
 .sk-eq { fill: var(--surface-3); }
 .sk-eq-l { stroke: var(--surface-3); stroke-linecap: round; fill: none; }
 .sk-lever { stroke: var(--line-2); stroke-linecap: round; }
 .sk-cable { stroke: var(--faint); }
 .sk-pulley { fill: var(--line-2); }
-.sk-body { stroke: var(--text); stroke-linecap: round; fill: none; }
-.sk-far { stroke: var(--faint); stroke-linecap: round; fill: none; }
-.sk-head { fill: var(--text); }
+.sk-b { fill: #c3ccd7; stroke: var(--bg); stroke-width: .8; stroke-linejoin: round; }
+.sk-bf { fill: #4f5a67; stroke: var(--bg); stroke-width: .8; stroke-linejoin: round; }
+.sk-hair { fill: #2c333c; }
+.sk-hl { stroke: #c3ccd7; stroke-width: .7; }
+.sk-ear { fill: #a9b4c1; }
+.sk-nose { fill: #c3ccd7; }
 .sk-eye { fill: var(--bg); }
+.sk-mp { fill: #ff4757; }
+.sk-ms { fill: #ff9aa5; }
+.sk-arc, .sk-refl { fill: none; stroke-linecap: round; }
+.sk-num { font-family: var(--font-num); font-weight: 750; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--bg); stroke-linejoin: round; }
+.sk-trace { fill: none; stroke: var(--accent); stroke-linecap: round; opacity: .6; }
+.sk-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin-top: 6px; font-size: 13.5px; color: var(--text); }
+.sk-key { display: inline-flex; align-items: center; gap: 6px; }
+.sk-key i { width: 10px; height: 10px; border-radius: 3px; background: #ff4757; flex: none; }
+.sk-key.s { color: var(--muted); }
+.sk-key.s i { background: #ff9aa5; }
+.sk-key.ang { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.sk-key.ang i { background: none; border: 2px solid var(--c); border-radius: 50%; }
+.sk-key.cue i { background: none; border: 2px dashed #47c6ff; border-radius: 50%; }
 .sk-load { fill: var(--accent); }
 .sk-hole { fill: var(--bg); }
 .sk-pad { fill: var(--muted); }
 .sk-handle { fill: var(--accent); }
 .an-floor { stroke: var(--line-2); stroke-width: 2; }
 .an-bench { fill: var(--surface-3); }
-.an-body { stroke: var(--muted); stroke-linecap: round; fill: none; }
-.an-head { fill: var(--text); }
+.an-body { stroke: #c3ccd7; stroke-linecap: round; fill: none; }
+.an-neck { stroke: #ff4757; stroke-linecap: round; fill: none; }
+.an-head { fill: #c3ccd7; }
 .an-feat { fill: var(--bg); }
 .an-feat-l { fill: none; stroke: var(--bg); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .an-plate { fill: var(--accent); }
@@ -571,7 +591,7 @@ const PROGRAM = {
 };
 /* ======================= end of PROGRAM ======================= */
 
-const APP_VERSION = '1.1';   // shown in Settings. Bump VERSION in sw.js too on every release.
+const APP_VERSION = '1.2';   // shown in Settings. Bump VERSION in sw.js too on every release.
 
 /* =====================================================================
    EXERCISE GUIDES: tap an exercise name in the app to see these.
@@ -588,7 +608,7 @@ const EXERCISE_INFO = {
   'Single-Arm Cable Lateral Raise': { m: 'Side delts', how: ['Set the cable to the lowest position. Stand side-on and hold the handle in the hand farther from the machine.', 'Hold the machine with your other hand and lean away slightly.', 'Raise your arm out to the side up to shoulder height, elbow slightly bent, leading with the elbow.', 'Lower slowly until the hand is in front of your hip.'], tips: ['Think "push out to the wall", not "lift up".', 'Do your weaker side first, then match the effort on the other side.'] },
   'Reverse Pec Deck': { m: 'Rear delts, upper back', how: ['Sit facing the pad with the handles set so your arms are straight out in front at shoulder height.', 'Sweep your arms out and back in a wide arc until they line up with your body.', 'Return slowly.'], tips: ['Keep your arms almost straight and your shoulders down.', "Don't pinch your shoulder blades hard; let the rear delts do the work."] },
   'Cable Triceps Pushdown': { m: 'Triceps', how: ['Attach a bar or rope to a high pulley. Elbows pinned at your sides, slight forward lean.', 'Push down until your arms are fully straight.', 'Let your forearms come back up to about 90° or a little higher.'], tips: ['Only your forearms move.', 'If your elbows drift forward, the weight is too heavy.'] },
-  'Cable Triceps Kickback': { m: 'Triceps (strongest at full lockout)', how: ['Set a cable low to mid height with a single handle (or just grab the ball).', 'Hinge forward 30–45° and bring your upper arm to your side, parallel to the floor or slightly higher.', 'Straighten your elbow until your arm points straight back, squeeze, then return slowly.'], tips: ['Keep the upper arm still; only the forearm moves.', 'Go lighter than you think. Do your weaker arm first.'] },
+  'Cable Triceps Kickback': { m: 'Triceps (strongest at full lockout)', how: ['Set a cable low to mid height with a single handle (or just grab the ball).', 'Hinge forward 30–45° and bring your upper arm back to your side, just behind your torso, elbow high.', 'Straighten your elbow until your arm points straight back, squeeze, then return slowly.'], tips: ['Keep the upper arm still; only the forearm moves.', 'Go lighter than you think. Do your weaker arm first.'] },
   'Single-Arm Cross-Body Triceps Extension': { m: 'Triceps', how: ['Set a cable at about shoulder height. Grab the handle with the opposite hand so the cable crosses in front of your body.', 'Start with the elbow bent and the hand near your opposite shoulder.', 'Extend your arm out and away to the side until it is straight, then return slowly.'], tips: ['Keep the elbow at the same height the whole time.', 'Do your weaker arm first.'] },
   'Preacher Curl': { m: 'Biceps (especially in the stretch)', how: ['Armpits snug on top of the pad, backs of your upper arms flat on it.', 'Curl until your forearms are close to vertical.', 'Lower slowly to almost straight arms.'], tips: ["Don't let the weight drop at the bottom; control the stretch.", 'Keep your shoulders down.'] },
   'Shrugs': { m: 'Upper traps', how: ['Hold dumbbells or a bar with straight arms.', 'Lift your shoulders straight up toward your ears and pause for 1 second.', 'Lower all the way down.'], tips: ["Don't roll your shoulders.", 'Lifting straps are fine if your grip gives out first.'] },
@@ -648,7 +668,7 @@ function neckAnim(kind) {
       <path class="an-arc" d="M${pt(C.from)} A${R} ${R} 0 0 0 ${pt(C.to)}" marker-end="url(#arr-${kind})"/>
       <g>
         <animateTransform attributeName="transform" type="rotate" values="${spin(C.from)};${spin(C.to)};${spin(C.from)}" keyTimes="0;0.4;1" dur="3.4s" repeatCount="indefinite" calcMode="spline" keySplines="0.45 0 0.55 1;0.45 0 0.55 1"/>
-        <line class="an-body" x1="${px - 4}" y1="${py}" x2="${px + 6}" y2="${py}" stroke-width="9"/>
+        <line class="an-neck" x1="${px - 4}" y1="${py}" x2="${px + 6}" y2="${py}" stroke-width="9"/>
         <circle class="an-head" cx="${cx}" cy="${cy}" r="13"/>
         ${feat}
       </g>
@@ -659,7 +679,8 @@ function neckAnim(kind) {
 const youtubeUrl = (name) => `https://www.youtube.com/results?search_query=${encodeURIComponent(name + ' proper form')}`;
 
 /* =====================================================================
-   EXERCISE SKETCHES: stick-figure animations for every other exercise.
+   EXERCISE SKETCHES: an animated "gym buddy" for every other exercise,
+   with the working muscles highlighted and the key joint angles measured live.
    Each sketch = a fixed scene (bench, cable, machine…) + two poses:
    A = start, B = end (B only lists what changes). The app moves A → B → A.
    Pose angles are absolute degrees: 0 = pointing right, 90 = down,
@@ -667,31 +688,32 @@ const youtubeUrl = (name) => `https://www.youtube.com/results?search_query=${enc
      t torso (hip→shoulder) · n head · ua/fa upper arm/forearm · th/sh thigh/shin · ft foot
      ua2/fa2/th2/sh2/ft2 = the far arm/leg (front/top views mirror them by default)
      hx/hy = put the hand at this offset from the shoulder (elbow worked out automatically)
-     up = shrug the shoulders up by this many pixels
+     up = shrug the shoulders up by this many units
    fix: [joint, x, y] pins one joint in place (feet on the floor, hands on a bar…).
+        'ball' = the ball of the foot.
    view: 'side' (default), 'front' or 'top' (seen from above).
    eq: scene items. rect {x,y,w,h} · line {a,b,w} · lever {a,b} · cable {a,b}
-       plate/db/dot {at,r} · off {a,b,d,e,w} (line parallel to two joints, d px to the side)
-       Points are [x, y], a joint name, or {j, to, f, d} (f of the way from j to `to`, d px to the side).
+       plate/db/dot {at,r} · off {a,b,d,e,w} (line parallel to two joints, d units to the side)
+       Points are [x, y], a joint name, or {j, to, f, d} (f of the way from j to `to`, d units to the side).
    ===================================================================== */
 const SK_LEN = { t: 40, n: 12, ua: 22, fa: 20, th: 32, sh: 30, ft: 9 };
 const SK_STAND = { t: -90, ua: 90, fa: 90, th: 90, sh: 90, ft: 0 };
 const SKETCHES = {
   'Bench Press': { vb: [20, 30, 160, 110], fix: ['hip', 112, 92], floor: 134,
-    eq: [{ k: 'rect', x: 44, y: 96, w: 78, h: 5 }, { k: 'rect', x: 52, y: 101, w: 5, h: 33 }, { k: 'rect', x: 108, y: 101, w: 5, h: 33 }, { k: 'plate', at: 'hand', r: 9 }],
-    A: { t: 180, th: 20, sh: 90, ft: 0, hx: 14, hy: -8 }, B: { hx: 2, hy: -40 } },
-  'Incline Bench Press': { vb: [20, 15, 170, 125], fix: ['hip', 118, 100], floor: 137,
-    eq: [{ k: 'line', a: [120, 108], b: [71, 79], w: 7 }, { k: 'rect', x: 104, y: 106, w: 34, h: 5 }, { k: 'line', a: [112, 111], b: [112, 137], w: 5 }, { k: 'line', a: [88, 92], b: [94, 137], w: 4 }, { k: 'plate', at: 'hand', r: 9 }],
+    eq: [{ k: 'rect', x: 44, y: 99, w: 78, h: 5.5 }, { k: 'rect', x: 52, y: 104.5, w: 5, h: 29.5 }, { k: 'rect', x: 108, y: 104.5, w: 5, h: 29.5 }, { k: 'plate', at: 'hand', r: 9 }],
+    A: { t: 180, th: 14, sh: 90, ft: 0, hx: 14, hy: -8 }, B: { hx: 2, hy: -40 } },
+  'Incline Bench Press': { vb: [20, 15, 170, 128], fix: ['hip', 118, 100], floor: 140,
+    eq: [{ k: 'line', a: [117.8, 111.9], b: [68.8, 82.9], w: 7 }, { k: 'rect', x: 104, y: 106.5, w: 34, h: 5 }, { k: 'line', a: [112, 111.5], b: [112, 140], w: 5 }, { k: 'line', a: [86, 95], b: [94, 140], w: 4 }, { k: 'plate', at: 'hand', r: 9 }],
     A: { t: -150, th: 10, sh: 95, ft: 0, hx: 10, hy: 1 }, B: { hx: 1, hy: -40 } },
   'Machine Row': { vb: [40, 15, 140, 125], fix: ['hip', 90, 100],
-    eq: [{ k: 'rect', x: 70, y: 103, w: 32, h: 5 }, { k: 'rect', x: 84, y: 108, w: 5, h: 26 }, { k: 'rect', x: 97, y: 64, w: 6, h: 26 }, { k: 'rect', x: 150, y: 20, w: 7, h: 114 }, { k: 'lever', a: [153, 30], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
-    A: { t: -90, th: 0, sh: 90, ft: 0, hx: 40, hy: 1 }, B: { hx: -2, hy: 7 } },
-  'Chest-Supported Row': { vb: [30, 20, 150, 120], fix: ['hip', 80, 75], floor: 136,
-    eq: [{ k: 'line', a: [86.7, 77.6], b: [110, 61], w: 7 }, { k: 'line', a: [98, 70], b: [98, 136], w: 5 }, { k: 'db', at: 'hand' }],
-    A: { t: -35, th: 110, sh: 100, ft: 0, ua: 90, fa: 90 }, B: { ua: 160, fa: 95 } },
+    eq: [{ k: 'rect', x: 70, y: 106.5, w: 32, h: 5 }, { k: 'rect', x: 84, y: 111.5, w: 5, h: 22.5 }, { k: 'rect', x: 98.5, y: 64, w: 6, h: 26 }, { k: 'rect', x: 150, y: 20, w: 7, h: 114 }, { k: 'lever', a: [153, 30], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
+    A: { t: -90, th: 0, sh: 90, ft: 0, hx: 41.6, hy: 3 }, B: { hx: 11, hy: 13 } },
+  'Chest-Supported Row': { vb: [30, 20, 150, 122], fix: ['hip', 80, 75], floor: 139.5,
+    eq: [{ k: 'line', a: [89.9, 82.2], b: [113.2, 65.6], w: 7 }, { k: 'line', a: [101, 74], b: [101, 139.5], w: 5 }, { k: 'db', at: 'hand' }],
+    A: { t: -35, th: 110, sh: 100, ft: 0, ua: 90, fa: 90 }, B: { ua: 195, fa: 95 } },
   'Lat Pulldown': { vb: [40, 0, 140, 140], fix: ['hip', 95, 100],
-    eq: [{ k: 'rect', x: 118, y: 87, w: 16, h: 5 }, { k: 'rect', x: 76, y: 103, w: 34, h: 5 }, { k: 'rect', x: 90, y: 108, w: 5, h: 26 }, { k: 'rect', x: 150, y: 0, w: 7, h: 134 }, { k: 'line', a: [88, 3], b: [153, 3], w: 4 }, { k: 'cable', a: [88, 4], b: 'hand' }, { k: 'dot', at: 'hand', r: 3.5 }],
-    A: { t: -100, th: -5, sh: 90, ft: 0, hx: -2, hy: -41 }, B: { hx: 1, hy: 2.5 } },
+    eq: [{ k: 'rect', x: 118, y: 89.5, w: 16, h: 5 }, { k: 'rect', x: 76, y: 106.5, w: 34, h: 5 }, { k: 'rect', x: 90, y: 111.5, w: 5, h: 22.5 }, { k: 'rect', x: 150, y: 0, w: 7, h: 134 }, { k: 'line', a: [88, 3], b: [153, 3], w: 4 }, { k: 'cable', a: [88, 4], b: 'hand' }, { k: 'dot', at: 'hand', r: 3.5 }],
+    A: { t: -100, th: 0, sh: 90, ft: 0, hx: -2, hy: -41 }, B: { hx: 1, hy: 2.5 } },
   'Pull-Up': { vb: [30, 0, 140, 165], fix: ['hand', 100, 22], floor: null,
     eq: [{ k: 'line', a: [55, 22], b: [145, 22], w: 4 }],
     A: { t: -90, ua: -82, fa: -88, th: 90, sh: 140, ft: 50 }, B: { t: -95, ua: 60, fa: -95, sh: 135 } },
@@ -699,44 +721,44 @@ const SKETCHES = {
     eq: [{ k: 'rect', x: 36, y: 8, w: 8, h: 126 }, { k: 'cable', a: [44, 126], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
     A: { th: 85, sh: 90, ua: 100, fa: 105, ua2: 175, fa2: 178 }, B: { ua: -2, fa: -5 } },
   'Reverse Pec Deck': { view: 'top', hide: ['legs'], len: { t: 0, n: 0 }, vb: [30, 30, 140, 72], fix: ['sho', 100, 88],
-    eq: [{ k: 'rect', x: 86, y: 71, w: 28, h: 5 }, { k: 'dot', at: 'hand', r: 3 }, { k: 'dot', at: 'hand2', r: 3 }],
+    eq: [{ k: 'rect', x: 86, y: 77, w: 28, h: 5 }, { k: 'dot', at: 'hand', r: 3 }, { k: 'dot', at: 'hand2', r: 3 }],
     A: { ua: -100, fa: -100 }, B: { ua: -5, fa: 0 }, cap: 'Seen from above: arms sweep from in front of you out to your sides.' },
   'Cable Triceps Pushdown': { vb: [55, 0, 110, 140], fix: ['ank', 95, 129],
     eq: [{ k: 'rect', x: 140, y: 0, w: 7, h: 134 }, { k: 'cable', a: [140, 5], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
-    A: { t: -80, th: 92, sh: 90, ua: 95, fa: -15 }, B: { fa: 92 } },
+    A: { t: -80, th: 92, sh: 90, ua: 95, fa: 0 }, B: { fa: 92 } },
   'Cable Triceps Kickback': { vb: [40, 10, 135, 130], fix: ['ank', 80, 129],
     eq: [{ k: 'rect', x: 150, y: 20, w: 7, h: 114 }, { k: 'cable', a: [150, 108], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
-    A: { t: -40, n: -35, th: 80, sh: 100, ua: 145, fa: 90, ua2: 10, fa2: 10 }, B: { fa: 145 } },
-  'Single-Arm Cross-Body Triceps Extension': { view: 'front', vb: [20, 0, 165, 140], fix: ['ank', 112, 129],
-    eq: [{ k: 'rect', x: 36, y: 8, w: 8, h: 126 }, { k: 'cable', a: [44, 30], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
-    A: { th: 85, sh: 90, ua: 140, fa: -140, ua2: 100, fa2: 95 }, B: { ua: 5, fa: 5 } },
+    A: { t: -48, n: -43, th: 80, sh: 100, ua: 157, fa: 75, ua2: 10, fa2: 10 }, B: { fa: 157 } },
+  'Single-Arm Cross-Body Triceps Extension': { view: 'top', hide: ['legs'], len: { t: 0, n: 0 }, vb: [12, 50, 150, 62], fix: ['sho', 95, 92],
+    eq: [{ k: 'rect', x: 16, y: 76, w: 9, h: 9 }, { k: 'cable', a: [25, 80], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
+    A: { ua: -40, fa: 190, ua2: 155, fa2: -26 }, B: { fa: 320 }, cap: 'Seen from above: the elbow stays put while the forearm swings out until the arm is straight.' },
   'Preacher Curl': { vb: [50, 30, 110, 110], fix: ['hip', 80, 100],
-    eq: [{ k: 'rect', x: 64, y: 103, w: 30, h: 5 }, { k: 'rect', x: 76, y: 108, w: 5, h: 26 }, { k: 'line', a: [86, 67], b: [100, 82.5], w: 7 }, { k: 'line', a: [97, 84], b: [97, 134], w: 5 }, { k: 'plate', at: 'hand', r: 5 }],
-    A: { t: -80, th: 5, sh: 95, ua: 48, fa: 55 }, B: { fa: -85 } },
+    eq: [{ k: 'rect', x: 64, y: 106.5, w: 30, h: 5 }, { k: 'rect', x: 76, y: 111.5, w: 5, h: 22.5 }, { k: 'line', a: [84.2, 68.6], b: [98.2, 84.1], w: 7 }, { k: 'line', a: [95.5, 86], b: [95.5, 134], w: 5 }, { k: 'plate', at: 'hand', r: 5 }],
+    A: { t: -80, th: -2, sh: 95, ua: 48, fa: 55 }, B: { fa: -85 } },
   'Shrugs': { view: 'front', vb: [55, 0, 95, 140], fix: ['ank', 112, 129],
     eq: [{ k: 'db', at: 'hand' }, { k: 'db', at: 'hand2' }],
     A: { th: 85, sh: 90, ua: 90, fa: 90, up: 0 }, B: { up: 7 } },
   'Leg Press': { vb: [10, 35, 170, 105], fix: ['hip', 70, 100], floor: null,
-    eq: [{ k: 'line', a: [100, 112], b: [162, 50], w: 4 }, { k: 'line', a: [73, 109], b: [27, 83], w: 7 }, { k: 'line', a: [62, 110], b: [62, 136], w: 5 }, { k: 'off', a: 'ank', b: 'toe', d: -4, e: 9, w: 5 }],
-    A: { t: -150, th: -60, sh: 20, ft: -135, ua: 60, fa: 20 }, B: { th: -32, sh: -22 } },
-  'Hack Squat': { vb: [55, 0, 120, 135], fix: ['ank', 120, 122], floor: 130,
-    eq: [{ k: 'line', a: [100, 125.5], b: [146, 125.5], w: 4 }, { k: 'off', a: 'hip', b: 'sho', d: 6, e: 8, w: 7 }, { k: 'dot', at: 'sho', r: 4 }],
+    eq: [{ k: 'line', a: [100, 112], b: [162, 50], w: 4 }, { k: 'line', a: [71, 112.6], b: [25, 86.6], w: 7 }, { k: 'line', a: [60, 113], b: [60, 136], w: 5 }, { k: 'off', a: 'ank', b: 'toe', d: -6.8, e: 9, w: 4.5 }],
+    A: { t: -150, th: -60, sh: 35, ft: -135, ua: 60, fa: 20 }, B: { th: -32, sh: -22 } },
+  'Hack Squat': { vb: [55, 0, 120, 135], fix: ['ank', 120, 122], floor: 133,
+    eq: [{ k: 'line', a: [100, 128.6], b: [146, 128.6], w: 4 }, { k: 'off', a: 'hip', b: 'sho', d: 10.4, e: 8, w: 7 }],
     A: { t: -105, th: 95, sh: 85, ua: 100, fa: 60 }, B: { t: -120, th: 20, sh: 120, ua: 85, fa: 45 } },
   'Romanian Deadlift': { vb: [55, 0, 100, 140], fix: ['ank', 100, 129],
     eq: [{ k: 'plate', at: 'hand', r: 9 }],
     A: { t: -90, th: 85, sh: 95, ua: 88, fa: 88 }, B: { t: -35, n: -30, th: 62, ua: 105, fa: 105 } },
   'Leg Extension': { vb: [40, 30, 125, 100], fix: ['hip', 80, 92],
-    eq: [{ k: 'rect', x: 60, y: 95, w: 54, h: 5 }, { k: 'rect', x: 84, y: 100, w: 5, h: 34 }, { k: 'line', a: [73, 94], b: [65.5, 50], w: 6 }, { k: 'lever', a: 'knee', b: { j: 'knee', to: 'ank', f: 0.82, d: 7 } }, { k: 'dot', at: { j: 'knee', to: 'ank', f: 0.82, d: 7 }, r: 4.5, c: 'pad' }],
+    eq: [{ k: 'rect', x: 60, y: 98.5, w: 54, h: 5 }, { k: 'rect', x: 84, y: 103.5, w: 5, h: 30.5 }, { k: 'line', a: [70.3, 94.5], b: [62.8, 50.5], w: 6 }, { k: 'lever', a: 'knee', b: { j: 'knee', to: 'ank', f: 0.82, d: 7 } }, { k: 'dot', at: { j: 'knee', to: 'ank', f: 0.82, d: 7 }, r: 4.5, c: 'pad' }],
     A: { t: -100, n: -95, th: 0, sh: 95, ft: 0, ua: 95, fa: 60 }, B: { sh: 0, ft: -85 } },
   'Seated Leg Curl': { vb: [40, 30, 125, 100], fix: ['hip', 80, 92],
-    eq: [{ k: 'rect', x: 60, y: 95, w: 48, h: 5 }, { k: 'rect', x: 84, y: 100, w: 5, h: 34 }, { k: 'line', a: [73, 94], b: [65.5, 50], w: 6 }, { k: 'rect', x: 98, y: 81, w: 18, h: 5 }, { k: 'dot', at: { j: 'knee', to: 'ank', f: 0.9, d: -7 }, r: 4.5, c: 'pad' }],
+    eq: [{ k: 'rect', x: 60, y: 98.5, w: 48, h: 5 }, { k: 'rect', x: 84, y: 103.5, w: 5, h: 30.5 }, { k: 'line', a: [70.3, 94.5], b: [62.8, 50.5], w: 6 }, { k: 'rect', x: 98, y: 81, w: 18, h: 5 }, { k: 'dot', at: { j: 'knee', to: 'ank', f: 0.9, d: -7 }, r: 4.5, c: 'pad' }],
     A: { t: -100, n: -95, th: 0, sh: 8, ft: -75, ua: 95, fa: 60 }, B: { sh: 112, ft: 25 } },
   'Lying Leg Curl': { vb: [20, 30, 165, 110], fix: ['hip', 100, 88], face: -1,
-    eq: [{ k: 'rect', x: 30, y: 92, w: 98, h: 6 }, { k: 'rect', x: 40, y: 98, w: 5, h: 36 }, { k: 'rect', x: 116, y: 98, w: 5, h: 36 }, { k: 'dot', at: { j: 'knee', to: 'ank', f: 0.88, d: 7 }, r: 4.5, c: 'pad' }],
+    eq: [{ k: 'rect', x: 30, y: 95, w: 98, h: 6 }, { k: 'rect', x: 40, y: 101, w: 5, h: 33 }, { k: 'rect', x: 116, y: 101, w: 5, h: 33 }, { k: 'dot', at: { j: 'knee', to: 'ank', f: 0.88, d: 7 }, r: 4.5, c: 'pad' }],
     A: { t: 180, n: 182, th: 0, sh: 0, ft: 90, ua: 120, fa: 60 }, B: { sh: -110, ft: -20 } },
-  'Calf Raise': { vb: [55, -20, 100, 160], fix: ['toe', 112, 112],
+  'Calf Raise': { vb: [55, -20, 100, 160], fix: ['ball', 112, 114.5],
     eq: [{ k: 'rect', x: 106, y: 114.5, w: 44, h: 19.5 }, { k: 'db', at: 'hand' }],
-    A: { t: -90, th: 90, sh: 90, ft: -40, ua: 90, fa: 90 }, B: { ft: 55 } },
+    A: { t: -90, th: 90, sh: 90, ft: -28, ua: 90, fa: 90 }, B: { ft: 50 } },
   'Adductor Machine': { view: 'top', hide: ['arms'], len: { t: 0, n: 0 }, vb: [50, 50, 100, 66], fix: ['hip', 100, 102],
     eq: [{ k: 'rect', x: 84, y: 98, w: 32, h: 14 }, { k: 'dot', at: { j: 'hip1', to: 'knee', f: 0.9, d: 7 }, r: 4, c: 'pad' }, { k: 'dot', at: { j: 'hip2', to: 'knee2', f: 0.9, d: -7 }, r: 4, c: 'pad' }],
     A: { th: -55 }, B: { th: -86 }, cap: 'Seen from above: knees squeeze together against the inner pads.' },
@@ -746,30 +768,137 @@ const SKETCHES = {
   'Cable Crunch': { vb: [50, 0, 125, 135], fix: ['knee', 100, 126], floor: 129.5,
     eq: [{ k: 'line', a: [125, 3], b: [175, 3], w: 4 }, { k: 'cable', a: [125, 4], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
     A: { t: -80, n: -75, th: 90, sh: 180, ft: 180, ua: -110, fa: 60 }, B: { t: -25, n: 20, ua: -55, fa: 115 } },
-  'Weighted Crunch': { vb: [35, 55, 130, 75], fix: ['hip', 110, 120], floor: 123.5,
+  'Weighted Crunch': { vb: [35, 55, 130, 75], fix: ['hip', 110, 120], floor: 127,
     eq: [{ k: 'plate', at: 'hand', r: 7 }],
-    A: { t: 180, th: -50, sh: 60, ft: 0, ua: -80, fa: 75 }, B: { t: 210, n: 215, ua: -50, fa: 105 } },
+    A: { t: 180, th: -50, sh: 62, ft: 0, ua: -80, fa: 75 }, B: { t: 210, n: 215, ua: -50, fa: 105 } },
   'Machine Chest Press': { vb: [40, 0, 110, 140], fix: ['hip', 80, 100],
-    eq: [{ k: 'rect', x: 60, y: 103, w: 36, h: 5 }, { k: 'rect', x: 74, y: 108, w: 5, h: 26 }, { k: 'line', a: [73, 100.6], b: [69.2, 50], w: 6 }, { k: 'lever', a: [96, 8], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
+    eq: [{ k: 'rect', x: 60, y: 106.5, w: 36, h: 5 }, { k: 'rect', x: 74, y: 111.5, w: 5, h: 22.5 }, { k: 'line', a: [70.1, 100.9], b: [66.3, 50.3], w: 6 }, { k: 'lever', a: [96, 8], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
     A: { t: -95, n: -90, th: 0, sh: 90, ft: 0, hx: 6, hy: 6 }, B: { hx: 40, hy: 0 } },
   'Shoulder Press': { vb: [45, 0, 105, 140], fix: ['hip', 90, 100],
-    eq: [{ k: 'rect', x: 70, y: 103, w: 36, h: 5 }, { k: 'rect', x: 84, y: 108, w: 5, h: 26 }, { k: 'line', a: [83, 100.6], b: [77.8, 40.9], w: 6 }, { k: 'db', at: 'hand' }],
+    eq: [{ k: 'rect', x: 70, y: 106.5, w: 36, h: 5 }, { k: 'rect', x: 84, y: 111.5, w: 5, h: 22.5 }, { k: 'line', a: [80.1, 100.9], b: [74.9, 41.2], w: 6 }, { k: 'db', at: 'hand' }],
     A: { t: -95, n: -90, th: 0, sh: 90, ft: 0, hx: 3, hy: 2 }, B: { hx: 0, hy: -41 } },
   'Cable Fly': { view: 'top', hide: ['legs'], len: { t: 0, n: 0 }, vb: [5, 40, 190, 70], fix: ['sho', 100, 92],
     eq: [{ k: 'cable', a: [188, 100], b: 'hand' }, { k: 'cable', a: [12, 100], b: 'hand2' }, { k: 'dot', at: 'hand', r: 3 }, { k: 'dot', at: 'hand2', r: 3 }],
-    A: { ua: 8, fa: -10 }, B: { ua: -110, fa: -115 }, cap: 'Seen from above: hug your arms together in front of your chest.' },
+    A: { ua: 8, fa: -10 }, B: { ua: -110, fa: -128 }, cap: 'Seen from above: hug your arms together in front of your chest.' },
   'Overhead Cable Triceps Extension': { vb: [25, -15, 150, 155], fix: ['ank', 112, 129],
     eq: [{ k: 'rect', x: 32, y: 0, w: 8, h: 134 }, { k: 'cable', a: [40, 25], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
-    A: { t: -70, n: -60, th: 80, sh: 95, th2: 110, sh2: 115, ft2: 0, ua: -55, fa: 150 }, B: { fa: 305 } },
+    A: { t: -70, n: -60, th: 80, sh: 95, th2: 110, sh2: 115, ft2: 0, ua: -55, fa: 160 }, B: { fa: 305 } },
   'Straight-Arm Cable Pulldown': { vb: [55, -10, 120, 150], fix: ['ank', 95, 129],
     eq: [{ k: 'rect', x: 160, y: -10, w: 7, h: 144 }, { k: 'cable', a: [160, -5], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
     A: { t: -75, n: -70, th: 85, sh: 95, ua: -40, fa: -40 }, B: { ua: 80, fa: 80 } },
   'Hammer Curl': { vb: [60, 0, 80, 140], fix: ['ank', 100, 129],
     eq: [{ k: 'db', at: 'hand' }],
-    A: { ua: 92, fa: 90 }, B: { fa: -70 } },
+    A: { ua: 92, fa: 90 }, B: { fa: -52 } },
   'Bulgarian Split Squat': { vb: [15, 0, 135, 140], fix: ['ank', 110, 129],
     eq: [{ k: 'rect', x: 22, y: 103, w: 34, h: 6 }, { k: 'rect', x: 26, y: 109, w: 4, h: 25 }, { k: 'rect', x: 48, y: 109, w: 4, h: 25 }, { k: 'db', at: 'hand' }],
-    A: { t: -85, th: 60, sh: 85, th2: 120, sh2: 178, ft2: 180, ua: 90, fa: 90 }, B: { th: 5, sh: 95, th2: 125, sh2: 238 } }
+    A: { t: -85, th: 60, sh: 85, th2: 120, sh2: 178, ft2: 180, ua: 90, fa: 90 }, B: { th: 5, sh: 95, th2: 125, sh2: 228 } }
+};
+
+/* What each sketch highlights.
+   p = main muscles (bright red) · s = helpers (pale red) · one = only the near/right arm or leg works
+   ang = joint angles measured live: [vertex, from, to, label]. from/to = a joint, or a reference
+         line: 'up' | 'down' | 'fwd' | 'back' (fwd = the way the figure faces). Only used where the
+         movement happens in the drawing's plane, so the number is the real angle.
+   cue = target angles stated in words, for movements a flat drawing can't measure honestly.
+   tr = joints whose path is drawn as a dotted line (bar, handle or foot path). */
+const SK_INFO = {
+  'Bench Press': { p: ['chest'], s: ['delt_f', 'triceps'], cue: ['Elbows 45–70° from your sides'], tr: ['hand'] },
+  'Incline Bench Press': { p: ['chest'], s: ['delt_f', 'triceps'], ang: [['hip', 'back', 'sho', 'Bench']], cue: ['Elbows 45–70° from your sides'], tr: ['hand'] },
+  'Machine Row': { p: ['lats', 'upper_back'], s: ['delt_r', 'biceps'], ang: [['elb', 'sho1', 'hand', 'Elbow']], tr: ['hand'] },
+  'Chest-Supported Row': { p: ['upper_back'], s: ['lats', 'delt_r'], ang: [['hip', 'fwd', 'sho', 'Bench'], ['elb', 'sho1', 'hand', 'Elbow']], tr: ['hand'] },
+  'Lat Pulldown': { p: ['lats'], s: ['upper_back', 'biceps'], ang: [['hip', 'up', 'sho', 'Lean back']], cue: ['Elbows down to your ribs'], tr: ['hand'] },
+  'Pull-Up': { p: ['lats'], s: ['upper_back', 'biceps'], cue: ['Straight arms → chin over the bar'], tr: ['head'] },
+  'Single-Arm Cable Lateral Raise': { one: true, p: ['delt_s'], s: ['traps'], ang: [['sho1', 'down', 'elb', 'Arm']], tr: ['hand'] },
+  'Reverse Pec Deck': { p: ['delt_r'], s: ['upper_back'], ang: [['sho1', 'fwd', 'elb', 'Arm']], tr: ['hand', 'hand2'] },
+  'Cable Triceps Pushdown': { p: ['triceps'], ang: [['elb', 'sho1', 'hand', 'Elbow']], tr: ['hand'] },
+  'Cable Triceps Kickback': { one: true, p: ['triceps'], ang: [['elb', 'sho1', 'hand', 'Elbow']], cue: ['Hinge 30–45° forward'], tr: ['hand'] },
+  'Single-Arm Cross-Body Triceps Extension': { one: true, p: ['triceps'], ang: [['elb', 'sho1', 'hand', 'Elbow']], tr: ['hand'] },
+  'Preacher Curl': { p: ['biceps'], s: ['brach'], ang: [['elb', 'sho1', 'hand', 'Elbow']], tr: ['hand'] },
+  'Shrugs': { p: ['traps'] },
+  'Leg Press': { p: ['quads', 'glutes'], s: ['adductors'], ang: [['knee', 'hip1', 'ank', 'Knee']], tr: ['ank'] },
+  'Hack Squat': { p: ['quads', 'glutes'], ang: [['knee', 'hip1', 'ank', 'Knee']], tr: ['hip'] },
+  'Romanian Deadlift': { p: ['hams', 'glutes'], s: ['low_back'], ang: [['hip', 'up', 'sho', 'Torso']], tr: ['hand'] },
+  'Leg Extension': { p: ['quads'], ang: [['knee', 'hip1', 'ank', 'Knee']], tr: ['ank'] },
+  'Seated Leg Curl': { p: ['hams'], ang: [['knee', 'hip1', 'ank', 'Knee']], tr: ['ank'] },
+  'Lying Leg Curl': { p: ['hams'], s: ['calves'], ang: [['knee', 'hip1', 'ank', 'Knee']], tr: ['ank'] },
+  'Calf Raise': { p: ['calves'], ang: [['ank', 'knee', 'toe', 'Ankle']], tr: ['ank'] },
+  'Adductor Machine': { p: ['adductors'], ang: [['hip1', 'fwd', 'knee', 'Each leg']], tr: ['knee', 'knee2'] },
+  'Abductor Machine': { p: ['glute_med'], ang: [['hip1', 'fwd', 'knee', 'Each leg']], tr: ['knee', 'knee2'] },
+  'Cable Crunch': { p: ['abs'], ang: [['hip', 'up', 'sho', 'Torso']] },
+  'Weighted Crunch': { p: ['abs'], ang: [['hip', 'back', 'sho', 'Torso']] },
+  'Machine Chest Press': { p: ['chest'], s: ['delt_f', 'triceps'], cue: ['Elbows 45–70° from your sides'], tr: ['hand'] },
+  'Shoulder Press': { p: ['delt_f', 'delt_s'], s: ['triceps'], cue: ['Elbows about 30° in front of your body'], tr: ['hand'] },
+  'Cable Fly': { p: ['chest'], s: ['delt_f'], ang: [['elb', 'sho1', 'hand', 'Elbow']], tr: ['hand', 'hand2'] },
+  'Overhead Cable Triceps Extension': { p: ['triceps'], ang: [['elb', 'sho1', 'hand', 'Elbow']], tr: ['hand'] },
+  'Straight-Arm Cable Pulldown': { p: ['lats'], s: ['triceps'], ang: [['sho', 'hip', 'elb', 'Shoulder']], tr: ['hand'] },
+  'Hammer Curl': { p: ['brach', 'forearm'], s: ['biceps'], ang: [['elb', 'sho1', 'hand', 'Elbow']], tr: ['hand'] },
+  'Bulgarian Split Squat': { one: true, p: ['quads', 'glutes'], ang: [['knee', 'hip1', 'ank', 'Knee']], tr: ['hip'] }
+};
+const MUSCLE_LABEL = { chest: 'Chest', delt_f: 'Front delts', delt_s: 'Side delts', delt_r: 'Rear delts', triceps: 'Triceps', biceps: 'Biceps', brach: 'Brachialis', forearm: 'Forearms', lats: 'Lats', upper_back: 'Upper back', traps: 'Traps', abs: 'Abs', low_back: 'Lower back', glutes: 'Glutes', glute_med: 'Outer glutes', quads: 'Quads', hams: 'Hamstrings', adductors: 'Inner thighs', calves: 'Calves' };
+const SK_ANG_COL = ['#47c6ff', '#f5d142'];
+// limb thickness (radius) at the near and far end of each segment
+const SK_R = { ua: [4.4, 3.2], fa: [3.3, 2.4], th: [6.4, 4.1], sh: [4.1, 2.4] };
+/* Body outlines in torso coordinates [distance up the spine from the hip joint, distance across].
+   Side view: across > 0 = the front of the body. Front view: one half, mirrored.
+   Top view: [sideways, forward], one half, mirrored. Foot: [along the foot, toward the sole]. */
+const SK_TORSO_SIDE = [[-6.5, -0.5], [-4, 4.6], [2, 6.2], [13, 5.5], [23, 7.2], [30.5, 8.4], [36.5, 7], [40.5, 4.4], [44.6, 2.5], [44.6, -2.6], [41.2, -5.8], [34, -6.9], [24, -6.2], [14, -4.5], [6.5, -5.4], [0.5, -7.6], [-4.5, -6.2]];
+const SK_TORSO_FRONT_HALF = [[-7, 0], [-5, 6.5], [1, 13], [8, 11.6], [14, 10.4], [22, 11.6], [29, 13.2], [36, 14.6], [40.4, 13.6], [42.6, 9], [44.6, 4.2]];
+const SK_TORSO_FRONT = SK_TORSO_FRONT_HALF.concat(SK_TORSO_FRONT_HALF.slice(1).reverse().map(([a, c]) => [a, -c]));
+const SK_TORSO_TOP_HALF = [[0, 5.3], [8, 4.9], [14, 3.5], [16.6, 0.4], [15, -3], [8, -5], [0, -5.5]];
+const SK_TORSO_TOP = SK_TORSO_TOP_HALF.concat(SK_TORSO_TOP_HALF.slice(1, -1).reverse().map(([a, c]) => [-a, c]));
+const SK_FOOT = [[-3.4, 2.2], [-2.4, 4.2], [3, 4.4], [8.6, 4.1], [11, 2.6], [10.2, 0.6], [4.5, -1.3], [0.5, -2.3], [-2.6, -1.7]];
+/* Muscle shapes for each view.
+   Limb muscles: s = segment, f = [from, to] along it (0 = the joint nearer the body),
+     c = offset across it as a share of its thickness (side view: + = front of the body;
+     front/top views: + = away from the body's centre), w = half-width as a share of thickness,
+     pk = where along it the belly is fullest.
+   Torso muscles: t = two points in torso coordinates (as the outlines above), w = half-width.
+     late = drawn over the near leg (glutes sit over the top of the thigh). */
+const SK_MU = {
+  side: {
+    biceps: [{ s: 'ua', f: [0.24, 0.88], c: 0.42, w: 0.46 }],
+    triceps: [{ s: 'ua', f: [0.08, 0.86], c: -0.42, w: 0.52, pk: 0.42 }],
+    brach: [{ s: 'ua', f: [0.52, 0.98], c: 0.12, w: 0.36 }],
+    forearm: [{ s: 'fa', f: [0.04, 0.64], c: 0.22, w: 0.55, pk: 0.35 }],
+    delt_f: [{ s: 'ua', f: [-0.14, 0.42], c: 0.36, w: 0.5, pk: 0.4 }],
+    delt_s: [{ s: 'ua', f: [-0.18, 0.46], c: 0, w: 0.66, pk: 0.4 }],
+    delt_r: [{ s: 'ua', f: [-0.14, 0.42], c: -0.36, w: 0.5, pk: 0.4 }],
+    quads: [{ s: 'th', f: [0.08, 0.93], c: 0.36, w: 0.55, pk: 0.45 }],
+    hams: [{ s: 'th', f: [0.14, 0.92], c: -0.4, w: 0.5 }],
+    adductors: [{ s: 'th', f: [0.03, 0.58], c: 0.02, w: 0.4, pk: 0.35 }],
+    calves: [{ s: 'sh', f: [0.05, 0.62], c: -0.5, w: 0.7, pk: 0.33 }],
+    chest: [{ t: [[24.5, 5.4], [38.8, 4.4]], w: 2.6, pk: 0.45 }],
+    abs: [{ t: [[4.5, 4.4], [10.6, 4.4]], w: 1.2 }, { t: [[11.4, 4.5], [17.4, 4.7]], w: 1.25 }, { t: [[18.2, 5], [24, 5.6]], w: 1.3 }],
+    lats: [{ t: [[12.5, -3.3], [33.5, -3.4]], w: 2.4, pk: 0.66 }],
+    upper_back: [{ t: [[26, -4.6], [40.4, -4.4]], w: 1.8 }],
+    traps: [{ t: [[35.5, -4.4], [45, -1.5]], w: 1.6, pk: 0.4 }],
+    low_back: [{ t: [[2.5, -3.6], [21, -3.5]], w: 1.4 }],
+    glutes: [{ t: [[-5, -4.5], [7.5, -4.7]], w: 2.9, pk: 0.45, late: true }]
+  },
+  front: {
+    delt_s: [{ s: 'ua', f: [-0.2, 0.44], c: 0.3, w: 0.62, pk: 0.4 }],
+    delt_f: [{ s: 'ua', f: [-0.16, 0.42], c: -0.05, w: 0.55, pk: 0.4 }],
+    triceps: [{ s: 'ua', f: [0.1, 0.86], c: 0.32, w: 0.42 }],
+    biceps: [{ s: 'ua', f: [0.22, 0.88], c: -0.05, w: 0.46 }],
+    forearm: [{ s: 'fa', f: [0.04, 0.62], c: 0.15, w: 0.52, pk: 0.35 }],
+    quads: [{ s: 'th', f: [0.1, 0.93], c: 0.08, w: 0.55 }],
+    adductors: [{ s: 'th', f: [0.04, 0.55], c: -0.5, w: 0.4, pk: 0.35 }],
+    calves: [{ s: 'sh', f: [0.06, 0.55], c: -0.3, w: 0.45, pk: 0.4 }],
+    chest: [{ t: [[34.5, 1.3], [33.2, 11.8]], w: 3.3, pk: 0.45 }],
+    abs: [{ t: [[6, 1.8], [12, 1.8]], w: 1.35 }, { t: [[12.8, 1.9], [18.6, 1.9]], w: 1.4 }, { t: [[19.4, 2], [25.4, 2.1]], w: 1.45 }],
+    lats: [{ t: [[31, 11.2], [16, 8.8]], w: 1.4 }],
+    traps: [{ t: [[45.2, 3.4], [40.4, 12.4]], w: 1.7, pk: 0.38 }],
+    glute_med: [{ t: [[6, 11.4], [-1, 12.6]], w: 1.4 }]
+  },
+  top: {
+    chest: [{ t: [[1.6, 4.3], [12.4, 3.4]], w: 1.6 }],
+    delt_f: [{ t: [[10.6, 3.4], [16, 0.8]], w: 1.5 }],
+    delt_r: [{ t: [[10.4, -3.6], [16.2, -0.6]], w: 1.7 }],
+    upper_back: [{ t: [[1.4, -4.6], [10.2, -4.1]], w: 1.6 }],
+    triceps: [{ s: 'ua', f: [0.1, 0.86], c: 0.1, w: 0.45 }],
+    adductors: [{ s: 'th', f: [0.04, 0.62], c: -0.46, w: 0.42, pk: 0.35 }],
+    glute_med: [{ s: 'th', f: [0, 0.5], c: 0.5, w: 0.48, pk: 0.4 }]
+  }
 };
 
 const D2R = Math.PI / 180;
@@ -811,15 +940,57 @@ function skJoints(p, spec) {
   }
   J.knee = P(J.hip1, p.th, L.th); J.ank = P(J.knee, p.sh, L.sh); J.toe = P(J.ank, p.ft, L.ft);
   J.knee2 = P(J.hip2, far('th'), L.th); J.ank2 = P(J.knee2, far('sh'), L.sh); J.toe2 = P(J.ank2, far('ft'), L.ft);
+  const fu = skDir(p.ft), fn = skRot(fu, spec.face || 1);
+  J.ball = [J.ank[0] + fu[0] * 8.6 + fn[0] * 4.1, J.ank[1] + fu[1] * 8.6 + fn[1] * 4.1];
   if (spec.fix) {
     const [j, x, y] = spec.fix, dx = x - J[j][0], dy = y - J[j][1];
     for (const k of Object.keys(J)) J[k] = [J[k][0] + dx, J[k][1] + dy];
   }
   return J;
 }
+/* drawing helpers: all return SVG path data */
+const skF = (n) => String(Math.round(n * 10) / 10);
+const skPt = (p) => skF(p[0]) + ' ' + skF(p[1]);
+const skDir = (deg) => [Math.cos(deg * D2R), Math.sin(deg * D2R)];
+const skRot = (v, s) => (s > 0 ? [-v[1], v[0]] : [v[1], -v[0]]);   // turn a direction 90° (s = +1 or -1)
+const skUnit = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
+// a limb segment: rounded at both ends, radius ra at a and rb at b
+function skCapsule(a, b, ra, rb) {
+  const u = skUnit(a, b), n = [-u[1], u[0]];
+  const q = (p, r, s) => [p[0] + n[0] * r * s, p[1] + n[1] * r * s];
+  return `M${skPt(q(a, ra, 1))}L${skPt(q(b, rb, 1))}A${skF(rb)} ${skF(rb)} 0 0 0 ${skPt(q(b, rb, -1))}L${skPt(q(a, ra, -1))}A${skF(ra)} ${skF(ra)} 0 0 0 ${skPt(q(a, ra, 1))}Z`;
+}
+// smooth closed outline through the points
+function skSmooth(pts) {
+  const n = pts.length;
+  let d = 'M' + skPt(pts[0]);
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    d += `C${skPt([p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6])} ${skPt([p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6])} ${skPt(p2)}`;
+  }
+  return d + 'Z';
+}
+// a muscle belly: a leaf shape from p0 to p1, about w wide on each side, fullest at pk
+function skLens(p0, p1, w, pk) {
+  const n = skRot(skUnit(p0, p1), 1), m = [p0[0] + (p1[0] - p0[0]) * pk, p0[1] + (p1[1] - p0[1]) * pk], k = 2 * w;
+  return `M${skPt(p0)}Q${skPt([m[0] + n[0] * k, m[1] + n[1] * k])} ${skPt(p1)}Q${skPt([m[0] - n[0] * k, m[1] - n[1] * k])} ${skPt(p0)}Z`;
+}
+function skRef(nm, spec) {
+  const top = spec.view === 'top', f = spec.face || 1;
+  return nm === 'up' ? [0, -1] : nm === 'down' ? [0, 1] : nm === 'fwd' ? (top ? [0, -1] : [f, 0]) : nm === 'back' ? (top ? [0, 1] : [-f, 0]) : null;
+}
+// angle at a joint: g = [vertex, from, to, label]
+function skAngle(J, g, spec) {
+  const V = J[g[0]];
+  const d = (nm) => skRef(nm, spec) || skUnit(V, J[nm]);
+  const da = d(g[1]), db = d(g[2]);
+  return { V, da, db, deg: Math.acos(Math.max(-1, Math.min(1, da[0] * db[0] + da[1] * db[1]))) / D2R };
+}
 function sketchHtml(name) {
   const spec = hasOwn(SKETCHES, name) ? SKETCHES[name] : null;
   if (!spec) return '';
+  const inf = hasOwn(SK_INFO, name) ? SK_INFO[name] : {};
+  const MV = SK_MU[spec.view || 'side'];
   const vb = spec.vb || [0, 0, 200, 140];
   const f = (n) => +n.toFixed(1);
   let stat = '';
@@ -828,17 +999,48 @@ function sketchHtml(name) {
     if (q.k === 'rect') stat += `<rect class="sk-eq" x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" rx="2"/>`;
     else if (q.k === 'line' && Array.isArray(q.a) && Array.isArray(q.b)) stat += `<line class="sk-eq-l" x1="${f(q.a[0])}" y1="${f(q.a[1])}" x2="${f(q.b[0])}" y2="${f(q.b[1])}" stroke-width="${q.w || 5}"/>`;
   }
-  const cap = spec.cap || 'Sketch of the movement. Lift in about 1 second, lower in about 2.';
-  return `<figure class="anim"><svg class="sk" viewBox="${vb.join(' ')}" role="img" aria-label="${esc(name)}: ${esc(cap)}" data-sk="${esc(name)}">${stat}<g class="sk-dyn"></g></svg><figcaption>${esc(cap)}</figcaption></figure>`;
+  const [A, B] = skPoses(spec), JA = skJoints(A, spec), JB = skJoints(B, spec);
+  const key = (k, lvl) => `<span class="sk-key ${lvl}"><i></i>${esc(MUSCLE_LABEL[k] || k)}</span>`;
+  const mp = (inf.p || []).filter((k) => MV[k]).map((k) => key(k, 'p')).join('');
+  const ms = (inf.s || []).filter((k) => MV[k]).map((k) => key(k, 's')).join('');
+  const angs = (inf.ang || []).map((g, i) => {
+    const a0 = Math.round(skAngle(JA, g, spec).deg), a1 = Math.round(skAngle(JB, g, spec).deg);
+    return `<span class="sk-key ang" style="--c:${SK_ANG_COL[i % SK_ANG_COL.length]}"><i></i>${esc(g[3])} ${Math.abs(a1 - a0) < 3 ? `stays ${a1}°` : `${a0}° → ${a1}°`}</span>`;
+  }).join('');
+  const cues = (inf.cue || []).map((c) => `<span class="sk-key cue"><i></i>${esc(c)}</span>`).join('');
+  const legend = (mp ? `<div class="sk-legend">${mp}${ms}</div>` : '') + (angs || cues ? `<div class="sk-legend">${angs}${cues}</div>` : '');
+  const cap = spec.cap || 'Lift in about 1 second, lower in about 2.';
+  return `<figure class="anim sk-fig"><span class="sk-phase" aria-hidden="true"></span><svg class="sk" viewBox="${vb.join(' ')}" role="img" aria-label="${esc(name)}: ${esc(cap)}" data-sk="${esc(name)}">${stat}<g class="sk-dyn"></g></svg>${legend}<figcaption>${mp ? 'Red = working muscles (pale = helpers). ' : ''}${esc(cap)}</figcaption></figure>`;
 }
 function mountSketches(root) {
   const NS = 'http://www.w3.org/2000/svg';
   for (const svg of root.querySelectorAll('svg.sk[data-sk]')) {
-    const spec = SKETCHES[svg.getAttribute('data-sk')];
+    const name = svg.getAttribute('data-sk');
+    const spec = hasOwn(SKETCHES, name) ? SKETCHES[name] : null;
     if (!spec) continue;
+    const inf = hasOwn(SK_INFO, name) ? SK_INFO[name] : {};
+    const view = spec.view || 'side', MV = SK_MU[view], face = spec.face || 1, hide = spec.hide || [];
+    const L = Object.assign({}, SK_LEN, spec.len || {});
+    const vb = spec.vb || [0, 0, 200, 140];
+    const px = 1 / Math.min(330 / vb[2], 260 / vb[3]);   // one screen pixel in sketch units (about)
     const [A, B] = skPoses(spec);
     const keys = Array.from(new Set(Object.keys(A).concat(Object.keys(B))));
+    const poseAt = (u) => { const p = {}; for (const k of keys) { const a = A[k], b = B[k]; p[k] = a == null ? b : b == null ? a : a + (b - a) * u; } return p; };
+    const mus = [];
+    for (const k of inf.p || []) if (MV[k]) mus.push([k, 'p']);
+    for (const k of inf.s || []) if (MV[k]) mus.push([k, 's']);
+    const angs = inf.ang || [], angSide = angs.map(() => 1);
     const dyn = svg.querySelector('.sk-dyn');
+    for (const j of inf.tr || []) {          // dotted path of the bar / handle / foot
+      const pts = [];
+      for (let i = 0; i <= 24; i++) pts.push(skJoints(poseAt(i / 24), spec)[j]);
+      const e = document.createElementNS(NS, 'path');
+      e.setAttribute('class', 'sk-trace');
+      e.setAttribute('d', 'M' + pts.map(skPt).join('L'));
+      e.setAttribute('stroke-width', skF(1.4 * px));
+      e.setAttribute('stroke-dasharray', `${skF(2.5 * px)} ${skF(3.5 * px)}`);
+      svg.insertBefore(e, dyn);
+    }
     const els = [];
     let idx = 0;
     const el = (tag, cls) => {
@@ -847,14 +1049,13 @@ function mountSketches(root) {
       idx++;
       return e;
     };
-    const set = (e, attrs) => { for (const k in attrs) e.setAttribute(k, typeof attrs[k] === 'number' ? attrs[k].toFixed(1) : attrs[k]); };
+    const set = (e, attrs) => { for (const k in attrs) e.setAttribute(k, typeof attrs[k] === 'number' ? attrs[k].toFixed(1) : attrs[k]); return e; };
+    const path = (d, cls) => { const e = el('path', cls); e.setAttribute('d', d); return e; };
     const seg = (a, b, cls, w) => set(el('line', cls), { x1: a[0], y1: a[1], x2: b[0], y2: b[1], 'stroke-width': w });
     const dot = (c, r, cls) => set(el('circle', cls), { cx: c[0], cy: c[1], r });
-    const draw = (u) => {
+    const draw = (u, withAng) => {
       idx = 0;
-      const p = {};
-      for (const k of keys) { const a = A[k], b = B[k]; p[k] = a == null ? b : b == null ? a : a + (b - a) * u; }
-      const J = skJoints(p, spec);
+      const p = poseAt(u), J = skJoints(p, spec);
       const pt = (v) => {
         if (typeof v === 'string') return J[v];
         if (Array.isArray(v)) return v;
@@ -876,50 +1077,148 @@ function mountSketches(root) {
           else if (q.k === 'dot') dot(pt(q.at), q.r || 3, q.c === 'pad' ? 'sk-pad' : 'sk-handle');
         }
       };
-      const hide = spec.hide || [];
-      const arm = (s, e, h, cls) => { seg(s, e, cls, 5); seg(e, h, cls, 4.5); };
-      const leg = (h, k, a, t, cls) => { seg(h, k, cls, 6); seg(k, a, cls, 5); seg(a, t, cls, 4); };
+      // muscles glow brighter as the rep is lifted
+      const lens = (p0, p1, w, pk, lvl, far) => {
+        const e = path(skLens(p0, p1, w, pk == null ? 0.5 : pk), lvl === 'p' ? 'sk-mp' : 'sk-ms');
+        e.setAttribute('opacity', ((lvl === 'p' ? 0.7 + 0.3 * u : 0.9) * (far ? 0.5 : 1)).toFixed(2));
+      };
+      const nrmOf = (a, b) => {               // side view: the front of the limb; other views: its outer side
+        const uu = skUnit(a, b);
+        if (view === 'side') return skRot(uu, -face);
+        const n = skRot(uu, 1), c = view === 'top' ? J.sho : J.hip, mx = (a[0] + b[0]) / 2 - c[0], my = (a[1] + b[1]) / 2 - c[1];
+        return mx * n[0] + my * n[1] < 0 ? [-n[0], -n[1]] : n;
+      };
+      const limbMus = (sg, a, b, far) => {
+        const [ra, rb] = SK_R[sg], n = nrmOf(a, b);
+        for (const [k, lvl] of mus) for (const d of MV[k]) {
+          if (d.s !== sg) continue;
+          const at = (f) => { const r = ra + (rb - ra) * f; return [a[0] + (b[0] - a[0]) * f + n[0] * d.c * r, a[1] + (b[1] - a[1]) * f + n[1] * d.c * r]; };
+          lens(at(d.f[0]), at(d.f[1]), d.w * (ra + (rb - ra) * (d.f[0] + d.f[1]) / 2), d.pk, lvl, far);
+        }
+      };
+      const tm = (() => {                      // torso coordinates → sketch coordinates
+        if (view === 'top') { const lat = skDir(p.t + 90), fw = skRot(lat, -1); return (a, c) => [J.sho[0] + lat[0] * a + fw[0] * c, J.sho[1] + lat[1] * a + fw[1] * c]; }
+        const uu = skDir(p.t), k = L.t / 40;
+        if (view === 'front') {
+          const n = skDir(p.t + 90), up = p.up || 0, cl = (x) => Math.max(0, Math.min(1, x));
+          return (a, c) => [J.hip[0] + uu[0] * a * k + n[0] * c, J.hip[1] + uu[1] * a * k + n[1] * c - up * cl((a - 34) / 6) * cl((Math.abs(c) - 4) / 6)];
+        }
+        const n = skRot(uu, face);
+        return (a, c) => [J.hip[0] + uu[0] * a * k + n[0] * c, J.hip[1] + uu[1] * a * k + n[1] * c];
+      })();
+      const torsoMus = (late) => {
+        const mirror = view !== 'side' && !inf.one;
+        for (const [k, lvl] of mus) for (const d of MV[k]) {
+          if (!d.t || !!d.late !== late) continue;
+          for (const sg of mirror ? [1, -1] : [1]) {
+            const q = (i) => (view === 'top' ? tm(d.t[i][0] * sg, d.t[i][1]) : tm(d.t[i][0], d.t[i][1] * sg));
+            lens(q(0), q(1), d.w, d.pk, lvl, false);
+          }
+        }
+      };
+      const arm = (s, e, h, cls, mode) => {    // mode: 0 = no muscles, 1 = near, 2 = far (dimmed)
+        path(skCapsule(s, e, SK_R.ua[0], SK_R.ua[1]), cls);
+        path(skCapsule(e, h, SK_R.fa[0], SK_R.fa[1]), cls);
+        dot(h, 2.7, cls);
+        if (mode) { limbMus('ua', s, e, mode === 2); limbMus('fa', e, h, mode === 2); }
+      };
+      const leg = (h, k, a, cls, mode, foot) => {
+        path(skCapsule(h, k, SK_R.th[0], SK_R.th[1]), cls);
+        if (view !== 'top') { path(skCapsule(k, a, SK_R.sh[0], SK_R.sh[1]), cls); foot(); }
+        if (mode) { limbMus('th', h, k, mode === 2); if (view !== 'top') limbMus('sh', k, a, mode === 2); }
+      };
+      const footSide = (a, deg, cls) => {
+        const fu = skDir(deg), fn = skRot(fu, face);
+        path(skSmooth(SK_FOOT.map(([al, ac]) => [a[0] + fu[0] * al + fn[0] * ac, a[1] + fu[1] * al + fn[1] * ac])), cls);
+      };
+      const footFront = (a, side) => set(el('ellipse', 'sk-b'), { cx: a[0] + side * 0.8, cy: a[1] + 2.7, rx: 3.3, ry: 2.2 });
+      const headSide = (c, n) => {
+        const R = 7, fa = (n + 90 * face) * D2R;
+        const at = (rel, r) => { const th = fa - face * rel * D2R; return [c[0] + r * Math.cos(th), c[1] + r * Math.sin(th)]; };
+        dot(c, R, 'sk-b');
+        path(`M${skPt(at(52, R + 0.3))}A${skF(R + 0.3)} ${skF(R + 0.3)} 0 0 ${face > 0 ? 0 : 1} ${skPt(at(222, R + 0.3))}Q${skPt(at(137, 1.4))} ${skPt(at(52, R + 0.3))}Z`, 'sk-hair');
+        dot(at(180, 0.6), 1.5, 'sk-ear');
+        path(`M${skPt(at(4, R - 0.5))}L${skPt(at(-6, R + 1.1))}L${skPt(at(-16, R - 0.5))}Z`, 'sk-nose');
+        dot(at(24, R * 0.56), 0.95, 'sk-eye');
+      };
+      const headFront = (c) => {
+        dot(c, 7, 'sk-b');
+        path(`M${skPt([c[0] - 6.8, c[1] - 1.6])}A7.1 7.1 0 0 1 ${skPt([c[0] + 6.8, c[1] - 1.6])}Q${skPt([c[0], c[1] - 4.2])} ${skPt([c[0] - 6.8, c[1] - 1.6])}Z`, 'sk-hair');
+        dot([c[0] - 2.6, c[1] + 0.4], 0.95, 'sk-eye'); dot([c[0] + 2.6, c[1] + 0.4], 0.95, 'sk-eye');
+      };
+      const headTop = (c) => {
+        const lat = skDir(p.t + 90), fw = skRot(lat, -1), q = (a, f) => [c[0] + lat[0] * a + fw[0] * f, c[1] + lat[1] * a + fw[1] * f];
+        dot(q(6.1, 0), 1.5, 'sk-ear'); dot(q(-6.1, 0), 1.5, 'sk-ear');
+        dot(c, 6.3, 'sk-hair sk-hl');
+        path(`M${skPt(q(-1.5, 5.6))}L${skPt(q(0, 8))}L${skPt(q(1.5, 5.6))}Z`, 'sk-nose');
+      };
       eqDyn(false);
-      if (spec.view === 'top') {
-        if (!hide.includes('legs')) { seg(J.hip1, J.knee, 'sk-body', 7); seg(J.hip2, J.knee2, 'sk-body', 7); }
-        seg(J.sho2, J.sho1, 'sk-body', 7);
-        if (!hide.includes('arms')) { arm(J.sho1, J.elb, J.hand, 'sk-body'); arm(J.sho2, J.elb2, J.hand2, 'sk-body'); }
-        dot(J.sho, 8, 'sk-head');
-        dot([J.sho[0], J.sho[1] - 5.5], 1.8, 'sk-eye');
-      } else if (spec.view === 'front') {
-        leg(J.hip1, J.knee, J.ank, J.toe, 'sk-body'); leg(J.hip2, J.knee2, J.ank2, J.toe2, 'sk-body');
-        seg(J.hip2, J.hip1, 'sk-body', 6); seg(J.hip, J.sho, 'sk-body', 6);
-        seg(J.sho, J.sho1, 'sk-body', 5.5); seg(J.sho, J.sho2, 'sk-body', 5.5); seg(J.sho, J.head, 'sk-body', 4);
-        dot(J.head, 7, 'sk-head'); dot([J.head[0] - 2.6, J.head[1] - 0.5], 1.4, 'sk-eye'); dot([J.head[0] + 2.6, J.head[1] - 0.5], 1.4, 'sk-eye');
-        arm(J.sho2, J.elb2, J.hand2, 'sk-body'); arm(J.sho1, J.elb, J.hand, 'sk-body');
+      if (view === 'top') {
+        if (!hide.includes('legs')) { leg(J.hip1, J.knee, null, 'sk-b', 0); leg(J.hip2, J.knee2, null, 'sk-b', 0); }
+        path(skSmooth(SK_TORSO_TOP.map(([a, c]) => tm(a, c))), 'sk-b');
+        if (!hide.includes('legs')) { limbMus('th', J.hip1, J.knee, false); limbMus('th', J.hip2, J.knee2, false); }
+        if (!hide.includes('arms')) { arm(J.sho2, J.elb2, J.hand2, 'sk-b', inf.one ? 0 : 1); arm(J.sho1, J.elb, J.hand, 'sk-b', 1); }
+        torsoMus(false);
+        headTop(J.sho);
+      } else if (view === 'front') {
+        path(skCapsule(J.sho, J.head, 3.3, 3), 'sk-b');
+        path(skSmooth(SK_TORSO_FRONT.map(([a, c]) => tm(a, c))), 'sk-b');
+        leg(J.hip2, J.knee2, J.ank2, 'sk-b', inf.one ? 0 : 1, () => footFront(J.ank2, -1));
+        leg(J.hip1, J.knee, J.ank, 'sk-b', 1, () => footFront(J.ank, 1));
+        torsoMus(false);
+        headFront(J.head);
+        arm(J.sho2, J.elb2, J.hand2, 'sk-b', inf.one ? 0 : 1);
+        arm(J.sho1, J.elb, J.hand, 'sk-b', 1);
       } else {
-        if (!hide.includes('arms')) arm(J.sho2, J.elb2, J.hand2, 'sk-far');
-        leg(J.hip2, J.knee2, J.ank2, J.toe2, 'sk-far');
-        seg(J.hip, J.sho, 'sk-body', 6.5); seg(J.sho, J.head, 'sk-body', 4);
-        const fa = (p.n + 90 * (spec.face || 1)) * D2R;
-        dot(J.head, 7, 'sk-head'); dot([J.head[0] + Math.cos(fa) * 3.6, J.head[1] + Math.sin(fa) * 3.6], 1.5, 'sk-eye');
-        leg(J.hip1, J.knee, J.ank, J.toe, 'sk-body');
-        if (!hide.includes('arms')) arm(J.sho1, J.elb, J.hand, 'sk-body');
+        if (!hide.includes('arms')) arm(J.sho2, J.elb2, J.hand2, 'sk-bf', inf.one ? 0 : 2);
+        if (!hide.includes('legs')) leg(J.hip2, J.knee2, J.ank2, 'sk-bf', inf.one ? 0 : 2, () => footSide(J.ank2, p.ft2 != null ? p.ft2 : p.ft, 'sk-bf'));
+        path(skCapsule(J.sho, J.head, 3, 2.7), 'sk-b');
+        path(skSmooth(SK_TORSO_SIDE.map(([a, c]) => tm(a, c))), 'sk-b');
+        torsoMus(false);
+        headSide(J.head, p.n);
+        if (!hide.includes('legs')) leg(J.hip1, J.knee, J.ank, 'sk-b', 1, () => footSide(J.ank, p.ft, 'sk-b'));
+        torsoMus(true);
+        if (!hide.includes('arms')) arm(J.sho1, J.elb, J.hand, 'sk-b', 1);
       }
       eqDyn(true);
+      if (!withAng) return;
+      angs.forEach((g, i) => {                 // live joint angles: arc + number
+        const col = SK_ANG_COL[i % SK_ANG_COL.length], { V, da, db, deg } = skAngle(J, g, spec), R = 15 * px;
+        for (const [nm, d] of [[g[1], da], [g[2], db]]) {
+          if (skRef(nm, spec)) set(el('line', 'sk-refl'), { x1: V[0], y1: V[1], x2: V[0] + d[0] * (R + 9 * px), y2: V[1] + d[1] * (R + 9 * px), stroke: col, 'stroke-width': 1.2 * px, 'stroke-dasharray': `${skF(2.5 * px)} ${skF(2.5 * px)}` });
+        }
+        const cr = da[0] * db[1] - da[1] * db[0];
+        if (Math.abs(cr) > 0.03) angSide[i] = cr > 0 ? 1 : -1;   // keep the side steady near 180°
+        const sg = angSide[i], half = sg * deg / 2 * D2R;
+        set(path(`M${skPt([V[0] + da[0] * R, V[1] + da[1] * R])}A${skF(R)} ${skF(R)} 0 0 ${sg > 0 ? 1 : 0} ${skPt([V[0] + db[0] * R, V[1] + db[1] * R])}`, 'sk-arc'), { stroke: col, 'stroke-width': 1.7 * px });
+        const bx = da[0] * Math.cos(half) - da[1] * Math.sin(half), by = da[0] * Math.sin(half) + da[1] * Math.cos(half);
+        const t = set(el('text', 'sk-num'), { x: V[0] + bx * (R + 9 * px), y: V[1] + by * (R + 9 * px), fill: col, 'font-size': 12.5 * px, 'stroke-width': 3 * px });
+        t.textContent = Math.round(deg) + '°';
+      });
     };
-    draw(0);
+    const phaseEl = svg.parentNode.querySelector('.sk-phase');
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) {
       // Reduce Motion is on: show a faded start pose behind a solid end pose instead of animating.
+      draw(0, false);
       const ghost = dyn.cloneNode(true);
       ghost.setAttribute('opacity', '0.3');
+      ghost.removeAttribute('class');
       dyn.parentNode.insertBefore(ghost, dyn);
-      draw(1);
+      draw(1, true);
       const cap = svg.parentNode.querySelector('figcaption');
-      if (cap) cap.textContent = 'Faded figure = start, solid figure = finish.';
+      if (cap) cap.textContent = (mus.length ? 'Red = working muscles (pale = helpers). ' : '') + 'Faded figure = start, solid figure = finish.';
       continue;
     }
+    draw(0, true);
     const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
     const t0 = performance.now();
+    let lastPhase = '';
     const frame = (now) => {
       if (!svg.isConnected) return;            // sheet closed: stop animating
       const t = (now - t0) % 3400;             // 1.0 s lift · 0.35 s hold · 1.6 s lower · 0.45 s rest
-      draw(t < 1000 ? ease(t / 1000) : t < 1350 ? 1 : t < 2950 ? 1 - ease((t - 1350) / 1600) : 0);
+      draw(t < 1000 ? ease(t / 1000) : t < 1350 ? 1 : t < 2950 ? 1 - ease((t - 1350) / 1600) : 0, true);
+      const ph = t < 1000 ? '↑ Lift · 1 s' : t < 1350 ? 'Squeeze' : t < 2950 ? '↓ Lower · 2 s' : 'Reset';
+      if (phaseEl && ph !== lastPhase) { phaseEl.textContent = ph; lastPhase = ph; }
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
