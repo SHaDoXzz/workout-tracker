@@ -591,7 +591,7 @@ const PROGRAM = {
 };
 /* ======================= end of PROGRAM ======================= */
 
-const APP_VERSION = '1.2';   // shown in Settings. Bump VERSION in sw.js too on every release.
+const APP_VERSION = '1.3';   // shown in Settings. Bump VERSION in sw.js too on every release.
 
 /* =====================================================================
    EXERCISE GUIDES: tap an exercise name in the app to see these.
@@ -1339,9 +1339,16 @@ function normalizeState(raw) {
         bf: { type: typeof bf.type === 'string' && hasOwn(BF_LABEL, bf.type) ? bf.type : 'none', reps: toInt(bf.reps) || 0 }
       };
     }
-    const date = isISO(ses.date) ? ses.date
-      : settings.startDate ? isoDate(addDays(mondayOf(parseISO(settings.startDate)), (k.week - 1) * 7 + DAY_KEYS.indexOf(k.day))) : todayISO();
-    sessions[key] = { date, exercises };
+    const start = settings.startDate ? mondayOf(parseISO(settings.startDate)) : null;
+    const planned = start ? isoDate(addDays(start, (k.week - 1) * 7 + DAY_KEYS.indexOf(k.day))) : null;
+    const dm = ses.dm === true;                     // date set by hand in 'Session date'
+    const anyDone = Object.values(exercises).some((x) => x.sets.some((y) => y && y.done));
+    let date = isISO(ses.date) ? ses.date : (planned || todayISO());
+    // Up to v1.2 a session took the date of the day it was first touched (a swap set up on
+    // Sunday dated Monday's workout Sunday). Untouched-by-hand sessions with no finished sets,
+    // or dated before the program even started, go back to their planned day.
+    if (!dm && planned && (!anyDone || date < isoDate(start))) date = planned;
+    sessions[key] = dm ? { date, dm: true, exercises } : { date, exercises };
   }
   const checkins = {}, inCk = plainObj(s.checkins) || {};
   for (const day of Object.keys(inCk)) {
@@ -1418,7 +1425,7 @@ const sidesOn = (ex, mv) => (hasOwn(state.settings.sides, mv) ? state.settings.s
 let sessionJustCreated = false;
 function ensureSession(week, day) {
   const key = sessionKey(week, day);
-  if (!state.sessions[key]) { state.sessions[key] = { date: todayISO(), exercises: {} }; sessionJustCreated = true; }
+  if (!state.sessions[key]) { state.sessions[key] = { date: plannedDate(week, day) || todayISO(), exercises: {} }; sessionJustCreated = true; }
   const s = state.sessions[key];
   if (!s.exercises || typeof s.exercises !== 'object') s.exercises = {};
   return s;
@@ -2063,6 +2070,10 @@ function toggleDone(slot, i, row) {
     if (s.rR == null) { flashNeed(row.querySelector('.side-r'), 'Enter your right reps first'); return; }
     syncReps(s);
   } else if (s.r == null) { flashNeed(row.querySelector('.r'), 'Enter your reps first'); return; }
+  // The first ticked set dates the workout: that's the day you actually trained (unless you set the date yourself).
+  const ses = getSession(ui.week, ui.day);
+  const first = !Object.values(ses.exercises).some((x) => x && Array.isArray(x.sets) && x.sets.some((y) => y && y.done));
+  if (first && !ses.dm && ses.date !== todayISO()) { ses.date = todayISO(); sessionJustCreated = true; const sd = $('#sessDate'); if (sd) sd.value = ses.date; }
   s.w = w; s.done = true;
   afterMutation();
   delete ui.active[slot];
@@ -2537,7 +2548,7 @@ document.addEventListener('change', (ev) => {
     afterMutation(); rerenderCard(slot); return;
   }
   switch (el.id) {
-    case 'sessDate': if (isISO(el.value)) { ensureSession(ui.week, ui.day).date = el.value; sessionJustCreated = true; afterMutation(); } break;
+    case 'sessDate': if (isISO(el.value)) { const ses = ensureSession(ui.week, ui.day); ses.date = el.value; ses.dm = true; sessionJustCreated = true; afterMutation(); } break;
     case 'ciDate': if (isISO(el.value)) { ui.ciDate = el.value > todayISO() ? todayISO() : el.value; ui.tab === 'train' ? renderTrain() : renderCheckin(); } break;
     case 'pgMove': ui.pgMove = el.value; renderProgress(); break;
     case 'setStart': state.settings.startDate = isISO(el.value) ? el.value : null; save(); renderSettings(); break;

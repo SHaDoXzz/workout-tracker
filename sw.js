@@ -5,7 +5,7 @@
    It only handles requests inside its own folder and only reads, writes or
    deletes caches named "workout-tracker-…", so other sites on the same
    github.io address (a game, say) are never affected. */
-const VERSION = '1.2';      // bump on every release so phones fetch the new app
+const VERSION = '1.3';      // bump on every release so phones fetch the new app
 const PREFIX = 'workout-tracker-';
 const CACHE = PREFIX + VERSION;
 const SHELL = './index.html';
