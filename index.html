@@ -456,6 +456,18 @@ td.num, th.num { text-align: right; white-space: nowrap; }
 .sk-key.ang { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 .sk-key.ang i { background: none; border: 2px solid var(--c); border-radius: 50%; }
 .sk-key.cue i { background: none; border: 2px dashed #47c6ff; border-radius: 50%; }
+.sk3 { max-height: 300px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.sk3-b { stroke: var(--bg); stroke-width: .8; stroke-linejoin: round; }
+.sk3-face { stroke: none; }
+.sk3-steel { fill: #9aa4b0; stroke: var(--bg); stroke-width: .5; }
+.sk3-handle { fill: #5f6b78; stroke: var(--bg); stroke-width: .5; }
+.sk3-box { stroke: var(--bg); stroke-width: .6; stroke-linejoin: round; }
+.sk3-floor { fill: rgba(255, 255, 255, .035); }
+.sk3-plate-side { fill: #c95a26; stroke: var(--bg); stroke-width: .5; }
+.sk3-ctl { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
+.sk3-ctl button { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); font: 600 14px/1 var(--font); }
+.sk3-ctl button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.sk3-fig .sk-key.ang b { display: inline-block; min-width: 3.2ch; text-align: right; font-weight: 750; }
 .sk-load { fill: var(--accent); }
 .sk-hole { fill: var(--bg); }
 .sk-pad { fill: var(--muted); }
@@ -591,7 +603,7 @@ const PROGRAM = {
 };
 /* ======================= end of PROGRAM ======================= */
 
-const APP_VERSION = '1.3';   // shown in Settings. Bump VERSION in sw.js too on every release.
+const APP_VERSION = '1.4';   // shown in Settings. Bump VERSION in sw.js too on every release.
 
 /* =====================================================================
    EXERCISE GUIDES: tap an exercise name in the app to see these.
@@ -1218,6 +1230,322 @@ function mountSketches(root) {
       const t = (now - t0) % 3400;             // 1.0 s lift · 0.35 s hold · 1.6 s lower · 0.45 s rest
       draw(t < 1000 ? ease(t / 1000) : t < 1350 ? 1 : t < 2950 ? 1 - ease((t - 1350) / 1600) : 0, true);
       const ph = t < 1000 ? '↑ Lift · 1 s' : t < 1350 ? 'Squeeze' : t < 2950 ? '↓ Lower · 2 s' : 'Reset';
+      if (phaseEl && ph !== lastPhase) { phaseEl.textContent = ph; lastPhase = ph; }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+  mountSketches3D(root);
+}
+
+/* =====================================================================
+   3D VIEW for the presses: a figure you can turn to see where the elbows go.
+   Orthographic 3D: Y = up, X = along the bench (or forward when seated),
+   Z = sideways (+Z = the figure's right). Parts are painted back to front.
+   The arms come from a simple press model: at the bottom the forearm lines up
+   with the push direction (stacked under the bar or handle), so grip width
+   decides how far the elbows flare. Proportions are an average build.
+   ===================================================================== */
+const v3 = {
+  add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
+  dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  len: (a) => Math.hypot(a[0], a[1], a[2]),
+  norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+  perp: (a, n) => { const k = a[0] * n[0] + a[1] * n[1] + a[2] * n[2]; return [a[0] - n[0] * k, a[1] - n[1] * k, a[2] - n[2] * k]; },   // part of a across n
+  mz: (a) => [a[0], a[1], -a[2]]                    // mirror to the figure's left
+};
+const SK3_L1 = 22, SK3_L2 = 20;                      // upper arm; forearm to the middle of the grip
+// torso as overlapping spheres: [up the spine from the hip centre, toward the chest, sideways, radius]
+const SK3_TORSO = [[-2, -0.5, 7, 7.2], [-3, -1, 0, 7.5], [12, 0.5, 4, 8], [22, 1.5, 5, 8.6], [30, 2, 6.5, 8.6], [37, 1, 9.5, 7], [40, 0, 13, 5.2]];
+const SK3_GRIPS = [['Narrow', 21.6], ['Medium', 28.9], ['Wide', 32.3]];   // hand centre to body midline
+const SK3_LYING = [['3/4', 35, 25], ['Side', 0, 3], ['From feet', 90, 16], ['Top', 0, 86]];   // [label, turn, tilt]
+const SK3_SEATED = [['3/4', 35, 18], ['Side', 0, 3], ['Front', 90, 8], ['Top', 0, 86]];
+const SK3_UP = [0, 1, 0];
+const SK3_SEAT = { knee: [31, -2, 12], ank: [33, -32, 13], toe: [42, -34.5, 13.5] };
+/* kind: 'chest' = hands come down to the chest, grip width can be changed; 'overhead' = shoulder press.
+   hip = hip centre; A = up the spine; F = out of the chest; P = push direction; hf = head offset toward the face.
+   leg = right knee/ankle/toe relative to the hip centre (the left leg is mirrored).
+   boxes = bench and machine parts {c: centre, h: half sizes along ax (default world X, Y, Z)}.
+   t = point the camera turns around; vb = viewBox; floor = floor height. */
+const SK3 = {
+  'Bench Press': { kind: 'chest', hip: [20, 7.5, 0], A: [-1, 0, 0], F: [0, 1, 0], P: SK3_UP, hf: -0.6, gear: 'barbell', views: SK3_LYING, t: [2, 10, 0], vb: [-72, -60, 144, 118], floor: -31,
+    leg: { knee: [31, -4.5, 13], ank: [29, -34, 14], toe: [38, -36.5, 14.5] },
+    boxes: [{ c: [-8, -2.5, 0], h: [34, 2.5, 11] }, { c: [-28, -18, 0], h: [2, 13, 9] }, { c: [14, -18, 0], h: [2, 13, 9] }] },
+  'Incline Bench Press': { kind: 'chest', hip: [18, 8, 0], A: [-0.866, 0.5, 0], F: [0.5, 0.866, 0], P: SK3_UP, hf: -0.6, gear: 'barbell', views: SK3_LYING, t: [0, 18, 0], vb: [-72, -64, 144, 124], floor: -31,
+    leg: { knee: [30, -4, 13], ank: [29, -34, 14], toe: [38, -36.5, 14.5] },
+    boxes: [{ c: [-5.85, 10.69, 0], h: [28, 2.5, 11], ax: [[-0.866, 0.5, 0], [0.5, 0.866, 0], [0, 0, 1]] }, { c: [20, -2, 0], h: [10, 2.5, 11] }, { c: [20, -17.5, 0], h: [2, 13.5, 8] }, { c: [-8, -12.5, 0], h: [1.5, 18.5, 7] }] },
+  'Machine Chest Press': { kind: 'chest', hip: [0, 8, 0], A: [0, 1, 0], F: [1, 0, 0], P: [1, 0, 0], hf: 1, gear: 'handles', views: SK3_SEATED, t: [8, 24, 0], vb: [-70, -68, 140, 132], floor: -28.5, leg: SK3_SEAT,
+    boxes: [{ c: [8, -2, 0], h: [12, 2.5, 11] }, { c: [-9.6, 32, 0], h: [2.5, 22, 11] }, { c: [4, -16.5, 0], h: [2, 12, 8] }] },
+  'Shoulder Press': { kind: 'overhead', hip: [0, 8, 0], A: [0, 1, 0], F: [1, 0, 0], P: SK3_UP, hf: 1, gear: 'dumbbells', views: SK3_SEATED, t: [6, 32, 0], vb: [-70, -70, 140, 136], floor: -28.5, leg: SK3_SEAT,
+    boxes: [{ c: [8, -2, 0], h: [12, 2.5, 11] }, { c: [-9.6, 32, 0], h: [2.5, 22, 11] }, { c: [4, -16.5, 0], h: [2, 12, 8] }] }
+};
+// two-bone reach in 3D: elbow for a hand target, bending toward `pole`
+function sk3IK(S, H, pole) {
+  const D = v3.sub(H, S), dn = v3.norm(D);
+  const d = Math.min(SK3_L1 + SK3_L2 - 0.01, Math.max(Math.abs(SK3_L1 - SK3_L2) + 0.01, v3.len(D)));
+  const x = (SK3_L1 * SK3_L1 - SK3_L2 * SK3_L2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, SK3_L1 * SK3_L1 - x * x));
+  let b = v3.perp(v3.sub(pole, S), dn);
+  b = v3.len(b) > 1e-6 ? v3.norm(b) : [0, -1, 0];
+  return [v3.add(v3.add(S, v3.mul(dn, x)), v3.mul(b, h)), v3.add(S, v3.mul(dn, d))];
+}
+// the press for one grip: returns k (0 = bottom, 1 = top) → right shoulder, elbow, hand
+function sk3Press(sp, grip) {
+  const Z = [0, 0, 1], P = sp.P;
+  const tp = (a, f, l) => v3.add(sp.hip, v3.add(v3.mul(sp.A, a), v3.add(v3.mul(sp.F, f), v3.mul(Z, l))));
+  const S = tp(40, 0, 14);
+  let Hb, Ht;
+  if (sp.kind === 'chest') {
+    const G = SK3_GRIPS[grip][1], dz = G - 14;
+    Hb = tp(26, 12.5, G);
+    // slide the touch point down the chest until the forearm can stand straight under the bar
+    for (let a = 40; a >= 4; a -= 0.25) { const H = tp(a, 12.5, G); if (v3.len(v3.sub(v3.sub(H, v3.mul(P, SK3_L2)), S)) >= SK3_L1) { Hb = H; break; } }
+    Ht = v3.add(v3.add(S, v3.mul(Z, dz)), v3.mul(P, Math.sqrt(41.8 * 41.8 - dz * dz)));   // elbows ~170° at the top
+  } else {
+    Hb = v3.add(S, v3.add(v3.mul(sp.A, 4), v3.add(v3.mul(sp.F, 7.55), v3.mul(Z, 13.08))));  // elbows 30° in front of the body
+    Ht = v3.add(S, v3.add(v3.mul(sp.A, 41.1), v3.add(v3.mul(sp.F, 3), v3.mul(Z, 7))));
+  }
+  const D = v3.sub(Ht, Hb), Dp = v3.mul(P, v3.dot(D, P)), Dq = v3.sub(D, Dp);
+  return (k) => {
+    const H = v3.add(Hb, v3.add(v3.mul(Dp, k), v3.mul(Dq, 1 - (1 - k) * (1 - k))));   // drifts back over the shoulders early
+    const [E, Hc] = sk3IK(S, H, v3.sub(H, v3.mul(P, SK3_L2)));
+    return { S, E, H: Hc };
+  };
+}
+// the two numbers that matter: how far the elbows flare, and how far the forearm leans off the push line
+function sk3Angles(sp, arm) {
+  const P = sp.P, ref = sp.kind === 'chest' ? v3.norm(v3.perp(v3.mul(sp.A, -1), P)) : [0, 0, 1];
+  const ad = v3.norm(v3.perp(v3.sub(arm.E, arm.S), P));
+  const flare = Math.acos(Math.max(-1, Math.min(1, v3.dot(ref, ad)))) / D2R;
+  const tilt = Math.acos(Math.max(-1, Math.min(1, v3.dot(v3.norm(v3.sub(arm.H, arm.E)), P)))) / D2R;
+  return { ref, ad, flare, tilt };
+}
+function sketch3dHtml(name) {
+  const sp = hasOwn(SK3, name) ? SK3[name] : null;
+  if (!sp) return '';
+  const btn = (attr, i, on, label) => `<button type="button" ${attr}="${i}" aria-pressed="${on}"${on ? ' class="on"' : ''}>${esc(label)}</button>`;
+  const views = sp.views.map((v, i) => btn('data-v', i, i === 0, v[0])).join('');
+  const grips = sp.kind === 'chest' ? `<div class="sk3-ctl" role="group" aria-label="Grip width">${SK3_GRIPS.map((g, i) => btn('data-g', i, i === 1, g[0] + ' grip')).join('')}</div>` : '';
+  const lab = sp.kind === 'chest' ? 'Elbow flare' : 'Elbows forward';
+  const cap = sp.kind === 'chest'
+    ? 'Drag sideways to turn it. At the bottom the forearms stand straight under the bar; a wider grip flares the elbows more.'
+    : 'Drag sideways to turn it. Forearms straight under the weights, elbows a little in front of your body.';
+  return `<figure class="anim sk-fig sk3-fig"><span class="sk-phase" aria-hidden="true"></span><svg class="sk3" viewBox="${sp.vb.join(' ')}" role="img" aria-label="${esc(name)} in 3D" data-sk3="${esc(name)}"><g class="sk-dyn"></g><g class="sk3-top"></g></svg>
+    <div class="sk3-ctl" role="group" aria-label="View">${views}</div>${grips}
+    <div class="sk-legend"><span class="sk-key ang" style="--c:${SK_ANG_COL[0]}"><i></i>${lab} at the bottom <b class="sk3-a0">–</b></span><span class="sk-key ang" style="--c:${SK_ANG_COL[1]}"><i></i>Forearm lean <b class="sk3-a1">–</b></span></div>
+    <figcaption>3D view, average build. ${cap}</figcaption></figure>`;
+}
+function mountSketches3D(root) {
+  const NS = 'http://www.w3.org/2000/svg';
+  for (const svg of root.querySelectorAll('svg.sk3[data-sk3]')) {
+    const name = svg.getAttribute('data-sk3'), sp = hasOwn(SK3, name) ? SK3[name] : null;
+    if (!sp) continue;
+    const fig = svg.parentNode, dyn = svg.querySelector('.sk-dyn'), top = svg.querySelector('.sk3-top');
+    const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const px = sp.vb[2] / 330;                         // one screen pixel in sketch units (about)
+    const Z = [0, 0, 1], A = sp.A, F = sp.F, P = sp.P;
+    const tp = (a, f, l) => v3.add(sp.hip, v3.add(v3.mul(A, a), v3.add(v3.mul(F, f), v3.mul(Z, l))));
+    const td = (a, f, l) => v3.add(v3.mul(A, a), v3.add(v3.mul(F, f), v3.mul(Z, l)));
+    const cam = { yaw: sp.views[0][1], pitch: sp.views[0][2] };
+    let tween = null, grip = 1, press = sk3Press(sp, grip), u = 0;
+    const lastPost = { 1: null, '-1': null };
+    const pools = [[dyn, [], 0], [top, [], 0]];
+    const pathEl = (layer, d, cls, attrs) => {
+      const pl = pools[layer];
+      let e = pl[1][pl[2]];
+      if (!e) { e = document.createElementNS(NS, layer === 1 && cls === 'sk-num' ? 'text' : 'path'); pl[0].appendChild(e); pl[1].push(e); }
+      pl[2]++;
+      if (cls === 'sk-num') e.textContent = d; else e.setAttribute('d', d);
+      if (e.getAttribute('class') !== cls) e.setAttribute('class', cls);
+      for (const k in attrs) e.setAttribute(k, typeof attrs[k] === 'number' ? attrs[k].toFixed(2) : attrs[k]);
+      return e;
+    };
+    const circ = (c, r) => `M${skF(c[0] - r)} ${skF(c[1])}A${skF(r)} ${skF(r)} 0 1 0 ${skF(c[0] + r)} ${skF(c[1])}A${skF(r)} ${skF(r)} 0 1 0 ${skF(c[0] - r)} ${skF(c[1])}Z`;
+    const poly = (pts) => 'M' + pts.map(skPt).join('L') + 'Z';
+    const hull = (pts) => {                            // convex hull (monotone chain)
+      pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+      const lo = [], hi = [];
+      for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+      for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+      return lo.slice(0, -1).concat(hi.slice(0, -1));
+    };
+    const draw = () => {
+      pools[0][2] = 0; pools[1][2] = 0;
+      const yw = cam.yaw * D2R, pt = cam.pitch * D2R;
+      const c = [Math.sin(yw) * Math.cos(pt), Math.sin(pt), Math.cos(yw) * Math.cos(pt)];   // toward the camera
+      const rt = [Math.cos(yw), 0, -Math.sin(yw)], up = [-Math.sin(yw) * Math.sin(pt), Math.cos(pt), -Math.cos(yw) * Math.sin(pt)];
+      const pr = (p) => { const d = v3.sub(p, sp.t); return [v3.dot(d, rt), -v3.dot(d, up)]; };
+      const dep = (p) => v3.dot(v3.sub(p, sp.t), c);
+      const tone = (p) => {                            // nearer = lighter
+        const k = Math.max(0, Math.min(1, (dep(p) + 45) / 90));
+        return `rgb(${Math.round(120 + 81 * k)},${Math.round(130 + 80 * k)},${Math.round(143 + 77 * k)})`;
+      };
+      const cap = (a, b, ra, rb, fill, cls) => {
+        const A2 = pr(a), B2 = pr(b);
+        const d = Math.hypot(B2[0] - A2[0], B2[1] - A2[1]) < 0.4 ? circ(A2, Math.max(ra, rb)) : skCapsule(A2, B2, ra, rb);
+        pathEl(0, d, cls || 'sk3-b', fill ? { fill } : {});
+      };
+      const ring = (C, e1, e2, r, n) => { const out = []; for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2; out.push(pr(v3.add(C, v3.add(v3.mul(e1, Math.cos(t) * r), v3.mul(e2, Math.sin(t) * r))))); } return out; };
+      const muscle = (C, u1, u2, N, lvl) => {          // a flat oval on the body, shown when it faces the camera
+        const f = v3.dot(N, c);
+        if (f < 0.05) return;
+        const pts = [];
+        for (let i = 0; i < 20; i++) { const t = (i / 20) * Math.PI * 2; pts.push(pr(v3.add(C, v3.add(v3.mul(u1, Math.cos(t)), v3.mul(u2, Math.sin(t)))))); }
+        const op = (lvl === 'p' ? 0.7 + 0.3 * u : 0.9) * Math.min(1, f * 2.5);
+        pathEl(0, poly(pts), lvl === 'p' ? 'sk-mp' : 'sk-ms', { opacity: op });
+      };
+      const disc = (C, r, th) => {                     // weight plate: cylinder along Z, see-through so the arm stays visible
+        const f1 = v3.add(C, [0, 0, th / 2]), f2 = v3.sub(C, [0, 0, th / 2]);
+        pathEl(0, poly(hull(ring(f1, [1, 0, 0], [0, 1, 0], r, 28).concat(ring(f2, [1, 0, 0], [0, 1, 0], r, 28)))), 'sk3-plate-side', { opacity: 0.8 });
+        const nf = dep(f1) > dep(f2) ? f1 : f2;
+        if (Math.abs(c[2]) > 0.08) pathEl(0, poly(ring(nf, [1, 0, 0], [0, 1, 0], r, 28)), 'sk-load', { opacity: 0.8 });
+        pathEl(0, circ(pr(nf), Math.min(2.2, r * 0.4)), 'sk-hole');
+      };
+      const parts = [];
+      const part = (p, fn) => parts.push([dep(p), fn]);
+      // background: floor shade and the bench / machine
+      if (sp.floor != null) pathEl(0, poly(ring([sp.t[0], sp.floor, 0], [1, 0, 0], [0, 0, 1], 50, 32)), 'sk3-floor');
+      const boxes = (sp.boxes || []).map((b) => {
+        const ax = b.ax || [[1, 0, 0], [0, 1, 0], [0, 0, 1]], faces = [];
+        for (let i = 0; i < 3; i++) for (const s of [1, -1]) {
+          const n = v3.mul(ax[i], s);
+          const f = v3.dot(n, c);
+          if (f <= 0.01) continue;
+          const j = (i + 1) % 3, k = (i + 2) % 3, C = v3.add(b.c, v3.mul(n, b.h[i]));
+          const q = (sj, sk) => pr(v3.add(C, v3.add(v3.mul(ax[j], sj * b.h[j]), v3.mul(ax[k], sk * b.h[k]))));
+          const lit = 0.35 + 0.65 * Math.max(0, v3.dot(n, [0.27, 0.9, 0.34]));
+          faces.push([poly([q(1, 1), q(-1, 1), q(-1, -1), q(1, -1)]), `rgb(${Math.round(26 + 30 * lit)},${Math.round(32 + 36 * lit)},${Math.round(40 + 42 * lit)})`]);
+        }
+        return [dep(b.c), faces];
+      }).sort((a, b) => a[0] - b[0]);
+      for (const [, faces] of boxes) for (const [d, fill] of faces) pathEl(0, d, 'sk3-box', { fill });
+      // the figure
+      const arm1 = press(u);
+      const center = tp(20, 1, 0);
+      part(center, () => {
+        const pts = [];
+        for (const [a, f, l, r] of SK3_TORSO) for (const s of l ? [1, -1] : [1]) {
+          const C = pr(tp(a, f, l * s));
+          for (let i = 0; i < 18; i++) { const t = (i / 18) * Math.PI * 2; pts.push([C[0] + Math.cos(t) * r, C[1] + Math.sin(t) * r]); }
+        }
+        pathEl(0, poly(hull(pts)), 'sk3-b', { fill: tone(center) });
+        if (sp.kind === 'chest') for (const s of [1, -1]) muscle(tp(32, 10.4, 6.5 * s), v3.mul(v3.norm(td(0.35, 0, 0.9 * s)), 5.6), v3.mul(v3.norm(td(0.9, 0, -0.35 * s)), 3.9), v3.norm(td(0, 1, 0.25 * s)), 'p');
+      });
+      const headC = tp(52, sp.hf, 0);
+      part(headC, () => {
+        cap(tp(42, 0, 0), headC, 3.1, 2.9, tone(headC));
+        const hc = pr(headC), fd = v3.dot(F, c), fo = [v3.dot(F, rt), -v3.dot(F, up)], tpv = [v3.dot(A, rt), -v3.dot(A, up)];
+        pathEl(0, circ(hc, 7), 'sk-hair');
+        if (fd > -0.25) pathEl(0, circ([hc[0] + fo[0] * 2 - tpv[0] * 0.8, hc[1] + fo[1] * 2 - tpv[1] * 0.8], 5.3), 'sk3-face', { fill: tone(headC) });
+        if (fd > 0.25) for (const s of [1, -1]) pathEl(0, circ(pr(v3.add(headC, td(1.2, 6.3, 2.5 * s))), 0.95), 'sk-eye');
+      });
+      for (const s of [1, -1]) {
+        const m = (p) => (s > 0 ? p : v3.mz(p));
+        const hipJ = tp(0, 0, 8 * s), knee = v3.add(sp.hip, m(sp.leg.knee)), ank = v3.add(sp.hip, m(sp.leg.ank)), toe = v3.add(sp.hip, m(sp.leg.toe));
+        part(v3.mul(v3.add(hipJ, knee), 0.5), () => cap(hipJ, knee, 6.4, 4.1, tone(v3.mul(v3.add(hipJ, knee), 0.5))));
+        part(v3.mul(v3.add(knee, ank), 0.5), () => cap(knee, ank, 4.1, 2.4, tone(v3.mul(v3.add(knee, ank), 0.5))));
+        part(v3.mul(v3.add(ank, toe), 0.5), () => cap(ank, toe, 2.6, 2.1, tone(toe)));
+        const S = m(arm1.S), E = m(arm1.E), H = m(arm1.H);
+        const ua = v3.mul(v3.add(S, E), 0.5), fa = v3.mul(v3.add(E, H), 0.5);
+        part(ua, () => {
+          cap(S, E, 4.4, 3.2, tone(ua));
+          const d = v3.norm(v3.sub(E, S)), g = v3.norm(v3.sub(H, E));
+          let post = v3.mul(v3.perp(g, d), -1);          // back of the arm = away from the forearm fold
+          if (v3.len(post) < 0.2) post = lastPost[s] || v3.mul(v3.norm(v3.perp(F, d)), -1); else post = v3.norm(post);
+          lastPost[s] = post;
+          const w = v3.norm([d[1] * post[2] - d[2] * post[1], d[2] * post[0] - d[0] * post[2], d[0] * post[1] - d[1] * post[0]]);
+          muscle(v3.add(v3.add(S, v3.mul(d, 11)), v3.mul(post, 2.7)), v3.mul(d, 7.5), v3.mul(w, 2.3), post, 's');
+          const ant = v3.norm(v3.perp(F, d));
+          muscle(v3.add(v3.add(S, v3.mul(d, 3)), v3.mul(ant, 3)), v3.mul(d, 4.6), v3.mul(v3.norm([d[1] * ant[2] - d[2] * ant[1], d[2] * ant[0] - d[0] * ant[2], d[0] * ant[1] - d[1] * ant[0]]), 3), ant, sp.kind === 'chest' ? 's' : 'p');
+          if (sp.kind !== 'chest') { const out = v3.norm(v3.perp([0, 0, s], d)); muscle(v3.add(v3.add(S, v3.mul(d, 3)), v3.mul(out, 3.2)), v3.mul(d, 4.6), v3.mul(ant, 3), out, 'p'); }
+        });
+        part(fa, () => cap(E, H, 3.3, 2.4, tone(fa)));
+        part(H, () => pathEl(0, circ(pr(H), 2.7), 'sk3-b', { fill: tone(H) }));
+        // what's in the hand
+        if (sp.gear === 'dumbbells') {
+          part(v3.add(H, [0, 0, 0.1 * s]), () => {
+            cap(v3.add(H, [0, 0, -5]), v3.add(H, [0, 0, 5]), 1.2, 1.2, null, 'sk3-steel');
+            for (const e of [-6, 6]) disc(v3.add(H, [0, 0, e]), 4.8, 2.5);
+          });
+        } else if (sp.gear === 'handles') {
+          part(v3.add(H, v3.mul(F, 0.5)), () => cap(v3.sub(H, v3.mul(A, 3.6)), v3.add(H, v3.mul(A, 3.6)), 1.5, 1.5, null, 'sk3-handle'));
+        } else {
+          const outer = v3.add(H, [0, 0, (52 - Math.abs(H[2])) * s]);
+          part(v3.mul(v3.add(H, outer), 0.5), () => cap(H, outer, 1.1, 1.1, null, 'sk3-steel'));
+          const pc = [H[0], H[1], 45 * s];
+          part(pc, () => disc(pc, 13, 3.5));
+        }
+      }
+      if (sp.gear === 'barbell') { const H = arm1.H, a = [H[0], H[1], -Math.abs(H[2])], b = [H[0], H[1], Math.abs(H[2])]; part([H[0], H[1], 0], () => cap(a, b, 1.1, 1.1, null, 'sk3-steel')); }
+      parts.sort((a, b) => a[0] - b[0]);
+      for (const [, fn] of parts) fn();
+      // on top: bar path, flare angle at the right shoulder, numbers
+      const trace = [];
+      for (let i = 0; i <= 16; i++) trace.push(pr(press(i / 16).H));
+      pathEl(1, 'M' + trace.map(skPt).join('L'), 'sk-trace', { 'stroke-width': 1.4 * px, 'stroke-dasharray': `${skF(2.5 * px)} ${skF(3.5 * px)}` });
+      const g = sk3Angles(sp, arm1), R = 11;
+      const vis = Math.max(0, Math.min(1, (0.6 - u) / 0.25));   // flare only means something near the bottom
+      for (const v of [g.ref, g.ad]) pathEl(1, 'M' + skPt(pr(arm1.S)) + 'L' + skPt(pr(v3.add(arm1.S, v3.mul(v, R + 7)))), 'sk-refl', { stroke: SK_ANG_COL[0], 'stroke-width': 1.2 * px, 'stroke-dasharray': `${skF(2.5 * px)} ${skF(2.5 * px)}`, opacity: vis });
+      const arc = [];
+      for (let i = 0; i <= 12; i++) { const t = i / 12; arc.push(pr(v3.add(arm1.S, v3.mul(v3.norm(v3.add(v3.mul(g.ref, 1 - t), v3.mul(g.ad, t))), R)))); }
+      pathEl(1, 'M' + arc.map(skPt).join('L'), 'sk-arc', { stroke: SK_ANG_COL[0], 'stroke-width': 1.7 * px, opacity: vis });
+      const lp = pr(v3.add(arm1.S, v3.mul(v3.norm(v3.add(g.ref, g.ad)), R + 7)));
+      pathEl(1, Math.round(g.flare) + '°', 'sk-num', { x: lp[0], y: lp[1], fill: SK_ANG_COL[0], 'font-size': 12.5 * px, 'stroke-width': 3 * px, opacity: vis });
+    };
+    const readout = () => {                            // the numbers that matter are at the bottom of the rep
+      const g = sk3Angles(sp, press(0)), a0 = fig.querySelector('.sk3-a0'), a1 = fig.querySelector('.sk3-a1');
+      if (a0) a0.textContent = Math.round(g.flare) + '°';
+      if (a1) a1.textContent = Math.round(g.tilt) + '°';
+    };
+    readout();
+    const views = Array.from(fig.querySelectorAll('[data-v]')), grips = Array.from(fig.querySelectorAll('[data-g]'));
+    const mark = (list, i) => list.forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', String(j === i)); });
+    const setView = (i, now) => {
+      const v = sp.views[i];
+      let to = v[1];
+      while (to - cam.yaw > 180) to -= 360;
+      while (to - cam.yaw < -180) to += 360;
+      mark(views, i);
+      if (now || reduce) { cam.yaw = to; cam.pitch = v[2]; tween = null; draw(); }
+      else tween = { y0: cam.yaw, p0: cam.pitch, y1: to, p1: v[2], t0: performance.now() };
+    };
+    const setGrip = (i) => { grip = i; press = sk3Press(sp, grip); mark(grips, i); readout(); draw(); };
+    views.forEach((b, i) => b.addEventListener('click', () => setView(i)));
+    grips.forEach((b, i) => b.addEventListener('click', () => setGrip(i)));
+    let drag = null;
+    svg.addEventListener('pointerdown', (ev) => { drag = { x: ev.clientX, y: ev.clientY, yaw: cam.yaw, pitch: cam.pitch, id: ev.pointerId }; tween = null; });
+    svg.addEventListener('pointermove', (ev) => {
+      if (!drag || ev.pointerId !== drag.id) return;
+      const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+      if (Math.abs(dx) > 3 && views.some((b) => b.classList.contains('on'))) mark(views, -1);
+      cam.yaw = drag.yaw - dx * 0.5;
+      if (ev.pointerType === 'mouse') cam.pitch = Math.max(-5, Math.min(88, drag.pitch + dy * 0.35));
+      if (reduce) draw();
+    });
+    const end = () => { drag = null; };
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end); svg.addEventListener('pointerleave', end);
+    svg.__sk3 = { setView: (i) => setView(i, true), setGrip, at: (k) => { u = k; draw(); } };   // used by tests
+    const phaseEl = fig.querySelector('.sk-phase');
+    if (reduce) {                                      // Reduce Motion: hold the bottom position (where flare matters); turning still works
+      u = 0; draw();
+      continue;
+    }
+    const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+    const t0 = performance.now();
+    let lastPhase = '';
+    const frame = (now) => {
+      if (!svg.isConnected) return;
+      if (tween) {
+        const k = Math.min(1, (now - tween.t0) / 450), e = ease(k);
+        cam.yaw = tween.y0 + (tween.y1 - tween.y0) * e; cam.pitch = tween.p0 + (tween.p1 - tween.p0) * e;
+        if (k >= 1) tween = null;
+      }
+      const t = (now - t0) % 3400;
+      u = t < 1000 ? ease(t / 1000) : t < 1350 ? 1 : t < 2950 ? 1 - ease((t - 1350) / 1600) : 0;
+      draw();
+      const ph = t < 1000 ? '↑ Press · 1 s' : t < 1350 ? 'Lockout' : t < 2950 ? '↓ Lower · 2 s' : 'Touch';
       if (phaseEl && ph !== lastPhase) { phaseEl.textContent = ph; lastPhase = ph; }
       requestAnimationFrame(frame);
     };
@@ -2232,6 +2560,7 @@ function exerciseSheet(slot) {
     <h2>${esc(mv)}</h2>
     ${info ? `<p class="muscles">Works: ${esc(info.m)}</p>` : ''}
     ${info && info.anim ? neckAnim(info.anim) : sketchHtml(mv)}
+    ${sketch3dHtml(mv)}
     ${info
       ? `<h3>How to do it</h3><ol class="howto">${info.how.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
          <h3>Tips</h3><ul class="howto">${info.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
