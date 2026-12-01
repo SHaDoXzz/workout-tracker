@@ -603,7 +603,7 @@ const PROGRAM = {
 };
 /* ======================= end of PROGRAM ======================= */
 
-const APP_VERSION = '1.4';   // shown in Settings. Bump VERSION in sw.js too on every release.
+const APP_VERSION = '1.5';   // shown in Settings. Bump VERSION in sw.js too on every release.
 
 /* =====================================================================
    EXERCISE GUIDES: tap an exercise name in the app to see these.
@@ -644,11 +644,145 @@ const EXERCISE_INFO = {
   'Overhead Cable Triceps Extension': { m: 'Triceps (long head)', how: ['Face away from a cable set at about head height, holding a rope.', 'Elbows point forward beside your head.', 'Straighten your arms forward and up, then let your hands come back behind your head for a deep stretch.'], tips: ['Keep your elbows in place.', 'A staggered stance helps balance.'] },
   'Straight-Arm Cable Pulldown': { m: 'Lats', how: ['High pulley with a bar or rope. Arms almost straight, slight forward hinge.', 'Sweep the bar down in an arc to your thighs, squeezing your lats.', 'Return slowly to the overhead stretch.'], tips: ["Keep the elbow angle fixed so it doesn't turn into a triceps pushdown."] },
   'Hammer Curl': { m: 'Brachialis, forearms, biceps', how: ['Dumbbells at your sides, palms facing each other.', 'Curl up, keeping that grip and your elbows at your sides.', 'Lower slowly.'], tips: ['No swinging. One arm at a time works too.'] },
-  'Bulgarian Split Squat': { m: 'Quads, glutes', how: ['Rear foot on a bench behind you, front foot far enough forward that you can drop straight down.', 'Lower until your back knee nearly touches the floor.', 'Drive up through your front foot. Finish the reps, then switch legs.'], tips: ['Leaning forward a bit = more glutes; staying upright = more quads.', 'Start with your weaker leg.'] }
+  'Bulgarian Split Squat': { m: 'Quads, glutes', how: ['Rear foot on a bench behind you, front foot far enough forward that you can drop straight down.', 'Lower until your back knee nearly touches the floor.', 'Drive up through your front foot. Finish the reps, then switch legs.'], tips: ['Leaning forward a bit = more glutes; staying upright = more quads.', 'Start with your weaker leg.'] },
+  // alternatives offered in Swap exercise
+  'Dumbbell Bench Press': { m: 'Chest, front delts, triceps', how: ['Sit with the dumbbells on your thighs, lie back and bring them up over your chest.', 'Shoulder blades back and down, feet planted.', 'Lower until the dumbbells are beside your chest, elbows about 45–70° from your body.', 'Press up until your arms are straight.'], tips: ['Deeper stretch than a barbell, so start a bit lighter.'] },
+  'Smith Machine Bench Press': { m: 'Chest, front delts, triceps', how: ['Set the bench so the bar comes down on your lower chest.', 'Unrack by turning the bar, shoulder blades back and down.', 'Lower to your chest and press up.'], tips: ['Set the safety stops just below chest height.'] },
+  'Seated Cable Row': { m: 'Lats, mid-back, rear delts, biceps', how: ['Sit with your feet on the platform, knees slightly bent, chest up.', 'Pull the handle to your stomach, driving your elbows back.', 'Let your arms stretch forward and your shoulder blades slide forward.'], tips: ["Don't rock your torso to move the weight."] },
+  'Dumbbell Row': { m: 'Lats, mid-back, rear delts', how: ['One knee and hand on a bench, back flat, dumbbell hanging straight down.', 'Pull the dumbbell toward your hip, elbow close to your side.', 'Lower until your arm is straight and you feel the stretch.'], tips: ['Do your weaker side first.', "Don't twist your torso to lift it."] },
+  'T-Bar Row': { m: 'Mid-back, lats, rear delts', how: ['Straddle the bar (or use the chest-pad version) and hinge forward with a flat back.', 'Pull the handle to your lower chest, squeezing your shoulder blades.', 'Lower to straight arms.'], tips: ['The chest-pad version spares your lower back.'] },
+  'Incline Dumbbell Press': { m: 'Upper chest, front delts, triceps', how: ['Bench at about 30°, dumbbells over your upper chest.', 'Lower until they are beside your upper chest, elbows 45–70° from your body.', 'Press up until your arms are straight.'], tips: ['Keep your shoulder blades back on the bench.'] },
+  'Incline Smith Machine Press': { m: 'Upper chest, front delts, triceps', how: ['Bench at about 30° under the bar so it comes down just below your collarbones.', 'Lower to your upper chest and press up.'], tips: ['Set the safety stops just above your chest.'] },
+  'Incline Machine Press': { m: 'Upper chest, front delts, triceps', how: ['Set the seat so the handles start at upper-chest height.', 'Press up and forward until your arms are almost straight.', 'Return until you feel the chest stretch.'], tips: ['Shoulder blades stay back against the pad.'] },
+  'Close-Grip Lat Pulldown': { m: 'Lats, biceps', how: ['Use a close neutral-grip (V) handle, thighs locked under the pad.', 'Lean back slightly and pull the handle to your upper chest, elbows down and in.', 'Let your arms straighten fully overhead.'], tips: ['The neutral grip gives a long lat stretch at the top.'] },
+  'Single-Arm Lat Pulldown': { m: 'Lats', how: ['Single handle on a high pulley, seated or kneeling.', 'Pull your elbow down toward your hip.', 'Let it rise until your arm is straight and the lat stretches.'], tips: ['Do your weaker side first.'] },
+  'Dumbbell Lateral Raise': { m: 'Side delts', how: ['Stand with dumbbells at your sides, slight bend in the elbows.', 'Raise your arms out to the side up to shoulder height, leading with the elbows.', 'Lower slowly.'], tips: ['Light weight, no swinging.', 'Think "out to the walls", not "up".'] },
+  'Machine Lateral Raise': { m: 'Side delts', how: ['Line your shoulders up with the machine pivots, pads on the outside of your upper arms.', 'Raise your arms out to shoulder height.', 'Lower slowly.'], tips: ['Keep your shoulders down, away from your ears.'] },
+  'Lean-Away Dumbbell Lateral Raise': { m: 'Side delts', how: ['Hold a post with one hand and lean away from it, dumbbell in the other hand.', 'Raise the dumbbell out to the side up to shoulder height.', 'Lower slowly until it is in front of your hip.'], tips: ['The lean makes the bottom of the raise harder, where a normal raise is easy.', 'Do your weaker side first.'] },
+  'Cable Rear Delt Fly': { m: 'Rear delts, upper back', how: ['Cables at shoulder height, crossed: left handle in your right hand and the other way round.', 'Arms straight out in front, sweep them out and back until they line up with your body.', 'Return slowly.'], tips: ["Keep the arms almost straight; don't turn it into a row."] },
+  'Face Pull': { m: 'Rear delts, upper back, rotator cuff', how: ['Rope on a pulley at upper-chest to face height.', 'Pull the rope toward your face, splitting the ends and driving your elbows out and back.', 'Return slowly.'], tips: ['Finish with your hands beside your ears, like a double-biceps pose.'] },
+  'Bent-Over Dumbbell Rear Delt Raise': { m: 'Rear delts', how: ['Hinge forward until your torso is near parallel to the floor (or lie chest-down on an incline bench).', 'Raise the dumbbells out to the sides with slightly bent elbows.', 'Lower slowly.'], tips: ['Light weight; lead with the elbows, not the hands.'] },
+  'Skull Crusher': { m: 'Triceps', how: ['Lie on a bench with an EZ-bar or dumbbells over your shoulders.', 'Bend your elbows to lower the weight to just behind your head, upper arms tilted slightly back.', 'Straighten your arms.'], tips: ['Keep your elbows pointing up, not flaring out.'] },
+  'EZ-Bar Curl': { m: 'Biceps', how: ['Stand holding an EZ-bar on the angled grips, arms straight.', 'Curl the bar up without moving your elbows forward.', 'Lower slowly to straight arms.'], tips: ['No swinging. If you need momentum, it is too heavy.'] },
+  'Incline Dumbbell Curl': { m: 'Biceps (long head, in the stretch)', how: ['Sit on a bench set to about 45–60°, arms hanging straight down behind your body.', 'Curl the dumbbells up while keeping your upper arms still.', 'Lower all the way to a full stretch.'], tips: ['Go lighter than a normal curl; the stretch makes it harder.'] },
+  'Bayesian Cable Curl': { m: 'Biceps (in the stretch)', how: ['Single handle on a low pulley behind you; step forward so your arm is pulled back behind your body.', 'Curl the handle forward and up, keeping your elbow behind your torso.', 'Return slowly to the stretch.'], tips: ['Do your weaker arm first.'] },
+  'Smith Machine Shrug': { m: 'Upper traps', how: ['Stand close to the bar and hold it just outside your thighs.', 'Lift your shoulders straight up toward your ears and pause for 1 second.', 'Lower all the way down.'], tips: ["Don't roll your shoulders."] },
+  'Cable Shrug': { m: 'Upper traps', how: ['Stand between two low pulleys, or face one with a straight bar.', 'Shrug straight up and pause for 1 second.', 'Lower all the way down.'], tips: ['The cable keeps tension at the bottom.'] },
+  'Band Neck Flexion': { m: 'Front of the neck', how: ['Loop a light band around a post at head height and across your forehead, facing away from the post.', 'Tuck your chin and nod forward against the band.', 'Return slowly.'], tips: ['Light and smooth. Never to failure.', 'Stop if anything causes pain, dizziness or tingling.'] },
+  'Manual-Resistance Neck Flexion': { m: 'Front of the neck', how: ['Sit tall and put both palms on your forehead.', 'Nod your head forward while your hands push back gently.', 'Return slowly, still resisting lightly.'], tips: ['No equipment needed. Keep the effort moderate.'] },
+  'Neck Harness Extension': { m: 'Back of the neck, upper traps', how: ['Put on a neck harness with a light plate, hands on your knees, torso leaning forward.', 'Let your chin drop toward your chest, then lift your head until you look straight ahead.', 'Lower slowly.'], tips: ["Don't crank your head far back.", 'Light and smooth. Never to failure.'] },
+  'Band Neck Extension': { m: 'Back of the neck', how: ['Loop a light band around a post at head height and around the back of your head, facing the post.', 'Tilt your head back against the band until you look straight ahead or slightly up.', 'Return slowly.'], tips: ['Light and smooth. Never to failure.'] },
+  'Band Lateral Neck Flexion': { m: 'Side of the neck', how: ['Stand side-on to a post with a light band around the side of your head.', 'Tilt your ear toward the shoulder away from the post.', 'Return slowly. Do both sides.'], tips: ['Light and smooth. Never to failure.'] },
+  'Manual-Resistance Lateral Neck Flexion': { m: 'Side of the neck', how: ['Sit tall with one palm on the side of your head.', 'Tilt your ear toward that shoulder while your hand pushes back gently.', 'Return slowly, then switch sides.'], tips: ['Keep the effort moderate.'] },
+  'Smith Machine Squat': { m: 'Quads, glutes', how: ['Bar on your upper back, feet a little in front of the bar, shoulder width.', 'Sit down deep, knees tracking over your toes.', 'Stand back up through your whole foot.'], tips: ['Feet further forward = more glutes; under the bar = more quads.'] },
+  'Pendulum Squat': { m: 'Quads, glutes', how: ['Back against the pad, shoulders under the pads, feet in the middle of the platform.', 'Sink down as deep as you can, knees forward over your toes.', 'Drive up without slamming your knees straight.'], tips: ['Deep quad work with very little back strain.'] },
+  'Goblet Squat': { m: 'Quads, glutes', how: ['Hold a dumbbell upright at your chest, feet shoulder width.', 'Squat down between your heels, chest up.', 'Stand up through your whole foot.'], tips: ['Heels on small plates help if your ankles are stiff.'] },
+  'Dumbbell Romanian Deadlift': { m: 'Hamstrings, glutes', how: ['Stand tall with dumbbells in front of your thighs, knees slightly bent.', 'Push your hips back and slide the dumbbells down your legs with a flat back.', 'Stop at a strong hamstring stretch and drive your hips forward to stand.'], tips: ['Keep the dumbbells close to your legs.'] },
+  '45° Back Extension': { m: 'Glutes, hamstrings, lower back', how: ['Hips just over the edge of the pad, feet locked in.', 'Lower your torso by hinging at the hips with a flat back.', 'Rise until your body is in a straight line and squeeze your glutes.'], tips: ['Hold a plate to your chest to add weight (0 kg = bodyweight).', "Don't over-arch at the top."] },
+  'Single-Leg Leg Extension': { m: 'Quads', how: ['Same setup as the leg extension, one leg at a time.', 'Straighten your leg and squeeze for 1 second.', 'Lower slowly.'], tips: ['Do your weaker leg first.'] },
+  'Sissy Squat': { m: 'Quads', how: ['Hold something for balance and rise onto the balls of your feet.', 'Lean back and push your knees forward, keeping a straight line from your knees to your head.', 'Push back up with your quads.'], tips: ['Bodyweight is plenty at first (log 0 kg).', 'Stop if your knees hurt.'] },
+  'Standing Single-Leg Curl': { m: 'Hamstrings', how: ['Stand at the machine with the pad just above your heel.', 'Curl your heel toward your glutes.', 'Lower slowly until your leg is almost straight.'], tips: ['Do your weaker leg first.'] },
+  'Nordic Ham Curl': { m: 'Hamstrings', how: ['Kneel with your ankles anchored under a pad or held by a partner.', 'Lower your body forward as slowly as you can, hips straight.', 'Catch yourself with your hands and push back up.'], tips: ['Very hard. Do just the lowering part at first (log 0 kg).'] },
+  'Seated Calf Raise': { m: 'Calves (soleus)', how: ['Sit with the pad on your lower thighs, balls of your feet on the edge.', 'Lower your heels as far as they go and pause.', 'Rise as high as you can.'], tips: ['Bent knees shift the work to the deeper soleus muscle.'] },
+  'Leg Press Calf Raise': { m: 'Calves', how: ['Sit in the leg press with your legs straight (knees soft) and the balls of your feet on the bottom edge of the platform.', 'Let your toes come toward you for a deep stretch and pause.', 'Push the platform away with your toes as far as you can.'], tips: ['Keep the safety catches within reach.'] },
+  'Single-Leg Calf Raise': { m: 'Calves', how: ['Stand on one foot on a step, dumbbell in the same-side hand, other hand holding on for balance.', 'Lower your heel all the way and pause.', 'Rise as high as you can.'], tips: ['Do your weaker leg first.'] },
+  'Cable Hip Adduction': { m: 'Inner thighs', how: ['Ankle strap on a low pulley; stand side-on with the strapped leg nearer the machine.', 'Pull that leg across in front of your other leg.', 'Return slowly to the stretch.'], tips: ['Hold the machine for balance.'] },
+  'Sumo Goblet Squat': { m: 'Inner thighs, glutes, quads', how: ['Wide stance, toes turned out, dumbbell held at your chest or hanging between your legs.', 'Sit straight down, knees pushing out over your toes.', 'Stand back up.'], tips: ['The wide stance is what works the inner thighs.'] },
+  'Machine Crunch': { m: 'Abs', how: ['Sit with the pads on your chest or the handles beside your head.', 'Curl your ribs down toward your hips.', 'Return slowly to the stretch.'], tips: ["Don't pull with your arms or push with your legs."] },
+  'Hanging Knee Raise': { m: 'Abs', how: ['Hang from a bar (arm straps help).', 'Curl your knees up toward your chest, rolling your hips up.', 'Lower slowly without swinging.'], tips: ['0 kg = bodyweight. Hold a dumbbell between your feet to add weight.'] },
+  'Smith Machine Shoulder Press': { m: 'Front and side delts, triceps', how: ['Sit upright under the bar so it comes down in front of your face.', 'Lower to about chin height.', 'Press up until your arms are almost straight.'], tips: ['Keep your ribs down.'] },
+  'Arnold Press': { m: 'Front and side delts, triceps', how: ['Sit with dumbbells in front of your shoulders, palms facing you.', 'Press up while turning your palms to face forward.', 'Reverse the turn on the way down.'], tips: ['Smooth turn, no jerking.'] },
+  'Standing Overhead Press': { m: 'Front and side delts, triceps, upper chest', how: ['Bar on your front shoulders, hands just outside shoulder width, glutes squeezed.', 'Press the bar straight up, moving your head back out of the way and then under the bar.', 'Lower to your upper chest.'], tips: ["Don't lean back to finish the rep."] },
+  'Pec Deck': { m: 'Chest', how: ['Set the seat so the handles are at chest height, elbows slightly bent.', 'Bring your hands together in front of your chest.', 'Open slowly until you feel the chest stretch.'], tips: ["The elbow angle stays fixed; it's a hug, not a press."] },
+  'Dumbbell Fly': { m: 'Chest', how: ['Lie on a flat bench, dumbbells over your chest, slight bend in the elbows.', 'Open your arms wide in an arc until you feel a deep chest stretch.', 'Bring them back together over your chest.'], tips: ['Go light; the bottom stretch is where it gets risky.'] },
+  'Low-to-High Cable Fly': { m: 'Upper chest', how: ['Cables set low, one handle in each hand, step forward.', 'Sweep your hands up and together to about chin height.', 'Lower slowly back to the stretch.'], tips: ['Keep the elbow angle fixed.'] },
+  'Dumbbell Overhead Triceps Extension': { m: 'Triceps (long head)', how: ['Sit with back support, one dumbbell held overhead with both hands.', 'Lower it behind your head by bending your elbows.', 'Straighten your arms back up.'], tips: ['Keep your elbows pointing forward, not out.'] },
+  'Single-Arm Overhead Cable Extension': { m: 'Triceps (long head)', how: ['Face away from a low or mid pulley, handle in one hand behind your head.', 'Straighten your arm overhead.', 'Lower slowly into the stretch.'], tips: ['Do your weaker arm first.'] },
+  'Seal Row': { m: 'Mid-back, lats, rear delts', how: ['Lie face down on a raised flat bench, dumbbells or a bar hanging below.', 'Row the weight up toward your lower chest.', 'Lower to straight arms.'], tips: ['No way to swing, so it is a very strict row.'] },
+  'Dumbbell Pullover': { m: 'Lats, chest', how: ['Lie on a bench, one dumbbell held over your chest with both hands.', 'Lower it in an arc behind your head with slightly bent elbows.', 'Pull it back over your chest.'], tips: ["Keep the elbow angle fixed; don't go so far back that your shoulders hurt."] },
+  'Machine Pullover': { m: 'Lats', how: ['Set the seat so your shoulders line up with the machine pivot, elbows on the pads.', 'Drive your elbows down and in toward your sides.', 'Let them rise back overhead to the stretch.'], tips: ['Pull with your elbows, not your hands.'] },
+  'Cable Rope Hammer Curl': { m: 'Brachialis, forearms, biceps', how: ['Rope on a low pulley, palms facing each other.', 'Curl the rope up without moving your elbows forward.', 'Lower slowly.'], tips: ['The cable keeps tension at the bottom.'] },
+  'Cross-Body Hammer Curl': { m: 'Brachialis, forearms', how: ['Dumbbells at your sides, palms facing in.', 'Curl one dumbbell up and across toward the opposite shoulder.', 'Lower it and switch arms.'], tips: ['Do your weaker arm first.'] },
+  'Reverse-Grip EZ-Bar Curl': { m: 'Forearms (brachioradialis), brachialis', how: ['Hold an EZ-bar with your palms facing down.', 'Curl it up keeping your wrists straight.', 'Lower slowly.'], tips: ['Much lighter than a normal curl.'] },
+  'Reverse Lunge': { m: 'Quads, glutes', how: ['Stand tall with dumbbells at your sides.', 'Step back and lower until your back knee nearly touches the floor.', 'Drive through your front foot to stand. Finish one side, then switch.'], tips: ['Easier on the knees than forward lunges.', 'Start with your weaker leg.'] },
+  'Walking Lunge': { m: 'Quads, glutes', how: ['Dumbbells at your sides, step forward into a lunge.', 'Lower until your back knee nearly touches the floor.', 'Push up and step straight into the next lunge.'], tips: ['Longer steps = more glutes; shorter steps = more quads.'] },
+  'Step-Up': { m: 'Quads, glutes', how: ['Dumbbells in hand, one foot on a knee-high box.', 'Drive up through that foot until you stand on the box.', 'Lower slowly. Finish the reps, then switch legs.'], tips: ["Don't push off with the back foot.", 'Start with your weaker leg.'] },
+  'Cable Hip Abduction': { m: 'Outer glutes (glute medius)', how: ['Ankle strap on a low pulley; stand side-on with the strapped leg farther from the machine.', 'Raise that leg out to the side.', 'Return slowly.'], tips: ['Keep your torso upright; a small range is fine.'] },
+  'Side-Lying Hip Abduction': { m: 'Outer glutes (glute medius)', how: ['Lie on your side, bottom knee bent, top leg straight.', 'Raise the top leg up and slightly back.', 'Lower slowly. Do both sides.'], tips: ['0 kg = bodyweight; ankle weights add load.'] }
 };
-// Extra swap ideas shown in an exercise's sheet (on top of its own variants and "Other…").
+// Swap ideas for each slot (same muscles), shown in the exercise sheet on top of its own variants and "Other…".
 const SWAP_IDEAS = {
-  'Cable Triceps Pushdown': ['Cable Triceps Kickback', 'Single-Arm Cross-Body Triceps Extension']
+  'Bench Press': ['Dumbbell Bench Press', 'Smith Machine Bench Press', 'Machine Chest Press'],
+  'Row': ['Seated Cable Row', 'Dumbbell Row', 'T-Bar Row'],
+  'Incline Bench Press': ['Incline Dumbbell Press', 'Incline Smith Machine Press', 'Incline Machine Press'],
+  'Lat Pulldown': ['Close-Grip Lat Pulldown', 'Single-Arm Lat Pulldown', 'Pull-Up'],
+  'Single-Arm Cable Lateral Raise': ['Dumbbell Lateral Raise', 'Lean-Away Dumbbell Lateral Raise', 'Machine Lateral Raise'],
+  'Reverse Pec Deck': ['Cable Rear Delt Fly', 'Face Pull', 'Bent-Over Dumbbell Rear Delt Raise'],
+  'Cable Triceps Pushdown': ['Cable Triceps Kickback', 'Single-Arm Cross-Body Triceps Extension', 'Skull Crusher'],
+  'Preacher Curl': ['EZ-Bar Curl', 'Incline Dumbbell Curl', 'Bayesian Cable Curl'],
+  'Shrugs': ['Smith Machine Shrug', 'Cable Shrug'],
+  'Neck Flexion': ['Band Neck Flexion', 'Manual-Resistance Neck Flexion'],
+  'Neck Extension': ['Neck Harness Extension', 'Band Neck Extension'],
+  'Lateral Neck Flexion': ['Band Lateral Neck Flexion', 'Manual-Resistance Lateral Neck Flexion'],
+  'Leg Press': ['Hack Squat', 'Pendulum Squat', 'Smith Machine Squat'],
+  'Romanian Deadlift': ['Dumbbell Romanian Deadlift', '45° Back Extension'],
+  'Leg Extension': ['Single-Leg Leg Extension', 'Sissy Squat'],
+  'Leg Curl': ['Standing Single-Leg Curl', 'Nordic Ham Curl'],
+  'Calf Raise': ['Seated Calf Raise', 'Leg Press Calf Raise', 'Single-Leg Calf Raise'],
+  'Adductor Machine': ['Cable Hip Adduction', 'Sumo Goblet Squat'],
+  'Cable Crunch': ['Weighted Crunch', 'Machine Crunch', 'Hanging Knee Raise'],
+  'Machine Chest Press': ['Dumbbell Bench Press', 'Smith Machine Bench Press', 'Bench Press'],
+  'Shoulder Press': ['Smith Machine Shoulder Press', 'Arnold Press', 'Standing Overhead Press'],
+  'Cable Fly': ['Pec Deck', 'Dumbbell Fly', 'Low-to-High Cable Fly'],
+  'Overhead Cable Triceps Extension': ['Dumbbell Overhead Triceps Extension', 'Single-Arm Overhead Cable Extension', 'Skull Crusher'],
+  'Vertical Pull': ['Close-Grip Lat Pulldown', 'Single-Arm Lat Pulldown'],
+  'Machine Row': ['Seated Cable Row', 'Dumbbell Row', 'T-Bar Row'],
+  'Chest-Supported Row': ['Seal Row', 'Dumbbell Row', 'Machine Row'],
+  'Straight-Arm Cable Pulldown': ['Dumbbell Pullover', 'Machine Pullover'],
+  'Hammer Curl': ['Cable Rope Hammer Curl', 'Cross-Body Hammer Curl', 'Reverse-Grip EZ-Bar Curl'],
+  'Squat Pattern': ['Pendulum Squat', 'Smith Machine Squat', 'Goblet Squat'],
+  'Bulgarian Split Squat': ['Reverse Lunge', 'Walking Lunge', 'Step-Up'],
+  'Seated Leg Curl': ['Lying Leg Curl', 'Standing Single-Leg Curl', 'Nordic Ham Curl'],
+  'Abductor Machine': ['Cable Hip Abduction', 'Side-Lying Hip Abduction'],
+  'Weighted Crunch': ['Cable Crunch', 'Machine Crunch', 'Hanging Knee Raise']
+};
+// Alternatives without their own sketch borrow the closest one (same movement, different equipment).
+const SKETCH_LIKE = {
+  'Dumbbell Bench Press': 'Bench Press',
+  'Smith Machine Bench Press': 'Bench Press',
+  'Incline Dumbbell Press': 'Incline Bench Press',
+  'Incline Smith Machine Press': 'Incline Bench Press',
+  'Incline Machine Press': 'Incline Bench Press',
+  'Seated Cable Row': 'Machine Row',
+  'Close-Grip Lat Pulldown': 'Lat Pulldown',
+  'Single-Arm Lat Pulldown': 'Lat Pulldown',
+  'Dumbbell Lateral Raise': 'Single-Arm Cable Lateral Raise',
+  'Lean-Away Dumbbell Lateral Raise': 'Single-Arm Cable Lateral Raise',
+  'Machine Lateral Raise': 'Single-Arm Cable Lateral Raise',
+  'Cable Rear Delt Fly': 'Reverse Pec Deck',
+  'Bent-Over Dumbbell Rear Delt Raise': 'Reverse Pec Deck',
+  'EZ-Bar Curl': 'Hammer Curl',
+  'Cable Rope Hammer Curl': 'Hammer Curl',
+  'Cross-Body Hammer Curl': 'Hammer Curl',
+  'Reverse-Grip EZ-Bar Curl': 'Hammer Curl',
+  'Smith Machine Shrug': 'Shrugs',
+  'Cable Shrug': 'Shrugs',
+  'Pendulum Squat': 'Hack Squat',
+  'Smith Machine Squat': 'Hack Squat',
+  'Dumbbell Romanian Deadlift': 'Romanian Deadlift',
+  'Single-Leg Leg Extension': 'Leg Extension',
+  'Single-Leg Calf Raise': 'Calf Raise',
+  'Smith Machine Shoulder Press': 'Shoulder Press',
+  'Arnold Press': 'Shoulder Press',
+  'Standing Overhead Press': 'Shoulder Press',
+  'Pec Deck': 'Cable Fly',
+  'Dumbbell Fly': 'Cable Fly',
+  'Low-to-High Cable Fly': 'Cable Fly',
+  'Dumbbell Overhead Triceps Extension': 'Overhead Cable Triceps Extension',
+  'Single-Arm Overhead Cable Extension': 'Overhead Cable Triceps Extension',
+  'Reverse Lunge': 'Bulgarian Split Squat',
+  'Walking Lunge': 'Bulgarian Split Squat',
+  'Machine Pullover': 'Straight-Arm Cable Pulldown'
 };
 
 /* Simple looping sketches for the neck exercises: a bench seen from the side,
@@ -998,7 +1132,7 @@ function skAngle(J, g, spec) {
   const da = d(g[1]), db = d(g[2]);
   return { V, da, db, deg: Math.acos(Math.max(-1, Math.min(1, da[0] * db[0] + da[1] * db[1]))) / D2R };
 }
-function sketchHtml(name) {
+function sketchHtml(name, like) {
   const spec = hasOwn(SKETCHES, name) ? SKETCHES[name] : null;
   if (!spec) return '';
   const inf = hasOwn(SK_INFO, name) ? SK_INFO[name] : {};
@@ -1021,7 +1155,7 @@ function sketchHtml(name) {
   }).join('');
   const cues = (inf.cue || []).map((c) => `<span class="sk-key cue"><i></i>${esc(c)}</span>`).join('');
   const legend = (mp ? `<div class="sk-legend">${mp}${ms}</div>` : '') + (angs || cues ? `<div class="sk-legend">${angs}${cues}</div>` : '');
-  const cap = spec.cap || 'Lift in about 1 second, lower in about 2.';
+  const cap = (like ? `Drawn as the closest movement (${like}). ` : '') + (spec.cap || 'Lift in about 1 second, lower in about 2.');
   return `<figure class="anim sk-fig"><span class="sk-phase" aria-hidden="true"></span><svg class="sk" viewBox="${vb.join(' ')}" role="img" aria-label="${esc(name)}: ${esc(cap)}" data-sk="${esc(name)}">${stat}<g class="sk-dyn"></g></svg>${legend}<figcaption>${mp ? 'Red = working muscles (pale = helpers). ' : ''}${esc(cap)}</figcaption></figure>`;
 }
 function mountSketches(root) {
@@ -1596,7 +1730,7 @@ function daysAgoText(iso) {
 const SLOT = {};
 for (const day of Object.keys(PROGRAM)) for (const ex of PROGRAM[day].exercises) SLOT[ex.id] = { ex, day };
 const mvOf = (ex, variant) => variant || ex.name;           // movement = the picked variant / swap, else the program name
-const isAddedWeight = (mv) => /pull-?up|chin-?up|\bdips?\b/i.test(mv);          // weight = added weight, 0 = bodyweight
+const isAddedWeight = (mv) => /pull-?up|chin-?up|\bdips?\b|knee raise|nordic|sissy|back extension|side-lying/i.test(mv);   // weight = added weight, 0 = bodyweight
 const workingSets = (ex, week) => week === DELOAD_WEEK ? Math.ceil(ex.sets / 2) : ex.sets;
 const bfAllowed = (ex, week) => ex.type === 'isolation' && ex.bf === true && week !== DELOAD_WEEK;
 const perSideLabel = (ex) => ex.perSide ? (/squat|lunge|\bleg\b/i.test(ex.name) ? 'per leg' : 'per side') : '';
@@ -2559,7 +2693,7 @@ function exerciseSheet(slot) {
     <p class="eyebrow">${TYPE_LABEL[ex.type]} · ${n} × ${ex.reps[0]}–${ex.reps[1]}${ex.alt || variant ? ` · slot: ${esc(ex.name)}` : ''}</p>
     <h2>${esc(mv)}</h2>
     ${info ? `<p class="muscles">Works: ${esc(info.m)}</p>` : ''}
-    ${info && info.anim ? neckAnim(info.anim) : sketchHtml(mv)}
+    ${info && info.anim ? neckAnim(info.anim) : hasOwn(SKETCHES, mv) ? sketchHtml(mv) : hasOwn(SKETCH_LIKE, mv) ? sketchHtml(SKETCH_LIKE[mv], SKETCH_LIKE[mv]) : ''}
     ${sketch3dHtml(mv)}
     ${info
       ? `<h3>How to do it</h3><ol class="howto">${info.how.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
