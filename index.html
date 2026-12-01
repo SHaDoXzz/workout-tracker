@@ -464,6 +464,8 @@ td.num, th.num { text-align: right; white-space: nowrap; }
 .sk3-box { stroke: var(--bg); stroke-width: .6; stroke-linejoin: round; }
 .sk3-floor { fill: rgba(255, 255, 255, .035); }
 .sk3-plate-side { fill: #c95a26; stroke: var(--bg); stroke-width: .5; }
+.sk3-cable { fill: #6f7b88; stroke: none; }
+.sk3-pad { fill: #8e9aa8; stroke: var(--bg); stroke-width: .5; }
 .sk3-ctl { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
 .sk3-ctl button { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--text); font: 600 14px/1 var(--font); }
 .sk3-ctl button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
@@ -603,7 +605,7 @@ const PROGRAM = {
 };
 /* ======================= end of PROGRAM ======================= */
 
-const APP_VERSION = '1.5';   // shown in Settings. Bump VERSION in sw.js too on every release.
+const APP_VERSION = '1.6';   // shown in Settings. Bump VERSION in sw.js too on every release.
 
 /* =====================================================================
    EXERCISE GUIDES: tap an exercise name in the app to see these.
@@ -746,44 +748,45 @@ const SWAP_IDEAS = {
   'Abductor Machine': ['Cable Hip Abduction', 'Side-Lying Hip Abduction'],
   'Weighted Crunch': ['Cable Crunch', 'Machine Crunch', 'Hanging Knee Raise']
 };
-// Alternatives without their own sketch borrow the closest one (same movement, different equipment).
+// Alternatives without their own sketch borrow the closest one (same movement); gear: db / bar / handles swaps what is in the hands.
 const SKETCH_LIKE = {
-  'Dumbbell Bench Press': 'Bench Press',
-  'Smith Machine Bench Press': 'Bench Press',
-  'Incline Dumbbell Press': 'Incline Bench Press',
-  'Incline Smith Machine Press': 'Incline Bench Press',
-  'Incline Machine Press': 'Incline Bench Press',
+  'Dumbbell Bench Press': { from: 'Bench Press', gear: 'db' }, 'Smith Machine Bench Press': 'Bench Press',
+  'Incline Dumbbell Press': { from: 'Incline Bench Press', gear: 'db' }, 'Incline Smith Machine Press': 'Incline Bench Press', 'Incline Machine Press': { from: 'Incline Bench Press', gear: 'handles' },
   'Seated Cable Row': 'Machine Row',
-  'Close-Grip Lat Pulldown': 'Lat Pulldown',
-  'Single-Arm Lat Pulldown': 'Lat Pulldown',
-  'Dumbbell Lateral Raise': 'Single-Arm Cable Lateral Raise',
-  'Lean-Away Dumbbell Lateral Raise': 'Single-Arm Cable Lateral Raise',
-  'Machine Lateral Raise': 'Single-Arm Cable Lateral Raise',
-  'Cable Rear Delt Fly': 'Reverse Pec Deck',
-  'Bent-Over Dumbbell Rear Delt Raise': 'Reverse Pec Deck',
-  'EZ-Bar Curl': 'Hammer Curl',
-  'Cable Rope Hammer Curl': 'Hammer Curl',
-  'Cross-Body Hammer Curl': 'Hammer Curl',
-  'Reverse-Grip EZ-Bar Curl': 'Hammer Curl',
-  'Smith Machine Shrug': 'Shrugs',
-  'Cable Shrug': 'Shrugs',
-  'Pendulum Squat': 'Hack Squat',
-  'Smith Machine Squat': 'Hack Squat',
-  'Dumbbell Romanian Deadlift': 'Romanian Deadlift',
-  'Single-Leg Leg Extension': 'Leg Extension',
-  'Single-Leg Calf Raise': 'Calf Raise',
-  'Smith Machine Shoulder Press': 'Shoulder Press',
-  'Arnold Press': 'Shoulder Press',
-  'Standing Overhead Press': 'Shoulder Press',
-  'Pec Deck': 'Cable Fly',
-  'Dumbbell Fly': 'Cable Fly',
-  'Low-to-High Cable Fly': 'Cable Fly',
-  'Dumbbell Overhead Triceps Extension': 'Overhead Cable Triceps Extension',
-  'Single-Arm Overhead Cable Extension': 'Overhead Cable Triceps Extension',
-  'Reverse Lunge': 'Bulgarian Split Squat',
-  'Walking Lunge': 'Bulgarian Split Squat',
-  'Machine Pullover': 'Straight-Arm Cable Pulldown'
+  'Close-Grip Lat Pulldown': 'Lat Pulldown', 'Single-Arm Lat Pulldown': 'Lat Pulldown',
+  'Dumbbell Lateral Raise': { from: 'Single-Arm Cable Lateral Raise', gear: 'db' }, 'Lean-Away Dumbbell Lateral Raise': { from: 'Single-Arm Cable Lateral Raise', gear: 'db' }, 'Machine Lateral Raise': 'Single-Arm Cable Lateral Raise',
+  'Cable Rear Delt Fly': 'Reverse Pec Deck', 'Bent-Over Dumbbell Rear Delt Raise': 'Reverse Pec Deck',
+  'EZ-Bar Curl': { from: 'Hammer Curl', gear: 'bar' }, 'Cable Rope Hammer Curl': 'Hammer Curl', 'Cross-Body Hammer Curl': 'Hammer Curl', 'Reverse-Grip EZ-Bar Curl': { from: 'Hammer Curl', gear: 'bar' },
+  'Smith Machine Shrug': { from: 'Shrugs', gear: 'bar' }, 'Cable Shrug': 'Shrugs',
+  'Pendulum Squat': 'Hack Squat', 'Smith Machine Squat': 'Hack Squat',
+  'Dumbbell Romanian Deadlift': { from: 'Romanian Deadlift', gear: 'db' },
+  'Single-Leg Leg Extension': 'Leg Extension', 'Single-Leg Calf Raise': 'Calf Raise',
+  'Smith Machine Shoulder Press': { from: 'Shoulder Press', gear: 'bar' }, 'Arnold Press': 'Shoulder Press', 'Standing Overhead Press': { from: 'Shoulder Press', gear: 'bar' },
+  'Pec Deck': 'Cable Fly', 'Dumbbell Fly': 'Cable Fly', 'Low-to-High Cable Fly': 'Cable Fly',
+  'Dumbbell Overhead Triceps Extension': 'Overhead Cable Triceps Extension', 'Single-Arm Overhead Cable Extension': 'Overhead Cable Triceps Extension',
+  'Reverse Lunge': 'Bulgarian Split Squat', 'Walking Lunge': 'Bulgarian Split Squat',
+  'Machine Pullover': 'Straight-Arm Cable Pulldown',
+  'Band Neck Flexion': { from: '~Neck Flexion Upright', same: true }, 'Manual-Resistance Neck Flexion': { from: '~Neck Flexion Upright', same: true },
+  'Neck Harness Extension': { from: '~Neck Extension Upright', same: true }, 'Band Neck Extension': { from: '~Neck Extension Upright', same: true },
+  'Band Lateral Neck Flexion': { from: '~Lateral Neck Upright', same: true }, 'Manual-Resistance Lateral Neck Flexion': { from: '~Lateral Neck Upright', same: true }
 };
+// A sketch for any exercise name: its own, or the closest one (with different gear if needed).
+function skResolve(name) {
+  if (hasOwn(SKETCHES, name)) return { spec: SKETCHES[name], inf: hasOwn(SK_INFO, name) ? SK_INFO[name] : {}, like: null };
+  if (!hasOwn(SKETCH_LIKE, name)) return null;
+  const v = SKETCH_LIKE[name], from = typeof v === 'string' ? v : v.from;
+  if (!hasOwn(SKETCHES, from)) return null;
+  const gear = typeof v === 'string' ? null : v.gear;
+  return { spec: gear ? skWithGear(SKETCHES[from], gear) : SKETCHES[from], inf: hasOwn(SK_INFO, from) ? SK_INFO[from] : {}, like: from, same: typeof v !== 'string' && !!v.same };
+}
+function skWithGear(spec, gear) {
+  let eq = (spec.eq || []).slice();
+  const atHand = (q) => q.at === 'hand' || q.at === 'hand2';
+  if (gear === 'db') eq = eq.filter((q) => !(q.k === 'cable' && (q.b === 'hand' || q.b === 'hand2'))).map((q) => ((q.k === 'plate' || q.k === 'dot') && atHand(q) ? { k: 'db', at: q.at } : q));
+  if (gear === 'handles') eq = eq.map((q) => (q.k === 'plate' && atHand(q) ? { k: 'dot', at: q.at, r: 3 } : q));
+  if (gear === 'bar') eq = spec.view === 'front' ? eq.filter((q) => q.k !== 'db').concat([{ k: 'line', a: 'hand', b: 'hand2', w: 2.2 }]) : eq.map((q) => (q.k === 'db' ? { k: 'plate', at: q.at, r: 5 } : q));
+  return Object.assign({}, spec, { eq });
+}
 
 /* Simple looping sketches for the neck exercises: a bench seen from the side,
    the head off the end turning around the neck. */
@@ -857,16 +860,16 @@ const SKETCHES = {
   'Chest-Supported Row': { vb: [30, 20, 150, 122], fix: ['hip', 80, 75], floor: 139.5,
     eq: [{ k: 'line', a: [89.9, 82.2], b: [113.2, 65.6], w: 7 }, { k: 'line', a: [101, 74], b: [101, 139.5], w: 5 }, { k: 'db', at: 'hand' }],
     A: { t: -35, th: 110, sh: 100, ft: 0, ua: 90, fa: 90 }, B: { ua: 195, fa: 95 } },
-  'Lat Pulldown': { vb: [40, 0, 140, 140], fix: ['hip', 95, 100],
-    eq: [{ k: 'rect', x: 118, y: 89.5, w: 16, h: 5 }, { k: 'rect', x: 76, y: 106.5, w: 34, h: 5 }, { k: 'rect', x: 90, y: 111.5, w: 5, h: 22.5 }, { k: 'rect', x: 150, y: 0, w: 7, h: 134 }, { k: 'line', a: [88, 3], b: [153, 3], w: 4 }, { k: 'cable', a: [88, 4], b: 'hand' }, { k: 'dot', at: 'hand', r: 3.5 }],
+  'Lat Pulldown': { vb: [40, 0, 140, 140], fix: ['hip', 95, 100], w3: { elb: 20, hand: 24 },
+    eq: [{ k: 'rect', x: 118, y: 89.5, w: 16, h: 5, z3: 14 }, { k: 'rect', x: 76, y: 106.5, w: 34, h: 5 }, { k: 'rect', x: 90, y: 111.5, w: 5, h: 22.5 }, { k: 'rect', x: 150, y: 0, w: 7, h: 134 }, { k: 'line', a: [88, 3], b: [153, 3], w: 4 }, { k: 'cable', a: [88, 4], b: 'hand' }, { k: 'dot', at: 'hand', r: 3.5 }],
     A: { t: -100, th: 0, sh: 90, ft: 0, hx: -2, hy: -41 }, B: { hx: 1, hy: 2.5 } },
-  'Pull-Up': { vb: [30, 0, 140, 165], fix: ['hand', 100, 22], floor: null,
-    eq: [{ k: 'line', a: [55, 22], b: [145, 22], w: 4 }],
+  'Pull-Up': { vb: [30, 0, 140, 165], fix: ['hand', 100, 22], floor: null, w3: { elb: 22, hand: 24 },
+    eq: [{ k: 'line', a: [55, 22], b: [145, 22], w: 4, z3: 'zbar' }],
     A: { t: -90, ua: -82, fa: -88, th: 90, sh: 140, ft: 50 }, B: { t: -95, ua: 60, fa: -95, sh: 135 } },
   'Single-Arm Cable Lateral Raise': { view: 'front', vb: [20, 0, 165, 140], fix: ['ank', 112, 129],
     eq: [{ k: 'rect', x: 36, y: 8, w: 8, h: 126 }, { k: 'cable', a: [44, 126], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
     A: { th: 85, sh: 90, ua: 100, fa: 105, ua2: 175, fa2: 178 }, B: { ua: -2, fa: -5 } },
-  'Reverse Pec Deck': { view: 'top', hide: ['legs'], len: { t: 0, n: 0 }, vb: [30, 30, 140, 72], fix: ['sho', 100, 88],
+  'Reverse Pec Deck': { view: 'top', hide: ['legs'], pose3: 'sit', len: { t: 0, n: 0 }, vb: [30, 30, 140, 72], fix: ['sho', 100, 88],
     eq: [{ k: 'rect', x: 86, y: 77, w: 28, h: 5 }, { k: 'dot', at: 'hand', r: 3 }, { k: 'dot', at: 'hand2', r: 3 }],
     A: { ua: -100, fa: -100 }, B: { ua: -5, fa: 0 }, cap: 'Seen from above: arms sweep from in front of you out to your sides.' },
   'Cable Triceps Pushdown': { vb: [55, 0, 110, 140], fix: ['ank', 95, 129],
@@ -879,16 +882,16 @@ const SKETCHES = {
     eq: [{ k: 'rect', x: 16, y: 76, w: 9, h: 9 }, { k: 'cable', a: [25, 80], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
     A: { ua: -40, fa: 190, ua2: 155, fa2: -26 }, B: { fa: 320 }, cap: 'Seen from above: the elbow stays put while the forearm swings out until the arm is straight.' },
   'Preacher Curl': { vb: [50, 30, 110, 110], fix: ['hip', 80, 100],
-    eq: [{ k: 'rect', x: 64, y: 106.5, w: 30, h: 5 }, { k: 'rect', x: 76, y: 111.5, w: 5, h: 22.5 }, { k: 'line', a: [84.2, 68.6], b: [98.2, 84.1], w: 7 }, { k: 'line', a: [95.5, 86], b: [95.5, 134], w: 5 }, { k: 'plate', at: 'hand', r: 5 }],
+    eq: [{ k: 'rect', x: 64, y: 106.5, w: 30, h: 5 }, { k: 'rect', x: 76, y: 111.5, w: 5, h: 22.5 }, { k: 'line', a: [84.2, 68.6], b: [98.2, 84.1], w: 7, z3: 14 }, { k: 'line', a: [95.5, 86], b: [95.5, 134], w: 5 }, { k: 'plate', at: 'hand', r: 5 }],
     A: { t: -80, th: -2, sh: 95, ua: 48, fa: 55 }, B: { fa: -85 } },
   'Shrugs': { view: 'front', vb: [55, 0, 95, 140], fix: ['ank', 112, 129],
     eq: [{ k: 'db', at: 'hand' }, { k: 'db', at: 'hand2' }],
     A: { th: 85, sh: 90, ua: 90, fa: 90, up: 0 }, B: { up: 7 } },
   'Leg Press': { vb: [10, 35, 170, 105], fix: ['hip', 70, 100], floor: null,
-    eq: [{ k: 'line', a: [100, 112], b: [162, 50], w: 4 }, { k: 'line', a: [71, 112.6], b: [25, 86.6], w: 7 }, { k: 'line', a: [60, 113], b: [60, 136], w: 5 }, { k: 'off', a: 'ank', b: 'toe', d: -6.8, e: 9, w: 4.5 }],
+    eq: [{ k: 'line', a: [100, 112], b: [162, 50], w: 4, z3: 12 }, { k: 'line', a: [71, 112.6], b: [25, 86.6], w: 7 }, { k: 'line', a: [60, 113], b: [60, 136], w: 5 }, { k: 'off', a: 'ank', b: 'toe', d: -6.8, e: 9, w: 4.5 }],
     A: { t: -150, th: -60, sh: 35, ft: -135, ua: 60, fa: 20 }, B: { th: -32, sh: -22 } },
   'Hack Squat': { vb: [55, 0, 120, 135], fix: ['ank', 120, 122], floor: 133,
-    eq: [{ k: 'line', a: [100, 128.6], b: [146, 128.6], w: 4 }, { k: 'off', a: 'hip', b: 'sho', d: 10.4, e: 8, w: 7 }],
+    eq: [{ k: 'line', a: [100, 128.6], b: [146, 128.6], w: 4, z3: 14 }, { k: 'off', a: 'hip', b: 'sho', d: 10.4, e: 8, w: 7 }],
     A: { t: -105, th: 95, sh: 85, ua: 100, fa: 60 }, B: { t: -120, th: 20, sh: 120, ua: 85, fa: 45 } },
   'Romanian Deadlift': { vb: [55, 0, 100, 140], fix: ['ank', 100, 129],
     eq: [{ k: 'plate', at: 'hand', r: 9 }],
@@ -897,13 +900,13 @@ const SKETCHES = {
     eq: [{ k: 'rect', x: 60, y: 98.5, w: 54, h: 5 }, { k: 'rect', x: 84, y: 103.5, w: 5, h: 30.5 }, { k: 'line', a: [70.3, 94.5], b: [62.8, 50.5], w: 6 }, { k: 'lever', a: 'knee', b: { j: 'knee', to: 'ank', f: 0.82, d: 7 } }, { k: 'dot', at: { j: 'knee', to: 'ank', f: 0.82, d: 7 }, r: 4.5, c: 'pad' }],
     A: { t: -100, n: -95, th: 0, sh: 95, ft: 0, ua: 95, fa: 60 }, B: { sh: 0, ft: -85 } },
   'Seated Leg Curl': { vb: [40, 30, 125, 100], fix: ['hip', 80, 92],
-    eq: [{ k: 'rect', x: 60, y: 98.5, w: 48, h: 5 }, { k: 'rect', x: 84, y: 103.5, w: 5, h: 30.5 }, { k: 'line', a: [70.3, 94.5], b: [62.8, 50.5], w: 6 }, { k: 'rect', x: 98, y: 81, w: 18, h: 5 }, { k: 'dot', at: { j: 'knee', to: 'ank', f: 0.9, d: -7 }, r: 4.5, c: 'pad' }],
+    eq: [{ k: 'rect', x: 60, y: 98.5, w: 48, h: 5 }, { k: 'rect', x: 84, y: 103.5, w: 5, h: 30.5 }, { k: 'line', a: [70.3, 94.5], b: [62.8, 50.5], w: 6 }, { k: 'rect', x: 98, y: 81, w: 18, h: 5, z3: 14 }, { k: 'dot', at: { j: 'knee', to: 'ank', f: 0.9, d: -7 }, r: 4.5, c: 'pad' }],
     A: { t: -100, n: -95, th: 0, sh: 8, ft: -75, ua: 95, fa: 60 }, B: { sh: 112, ft: 25 } },
   'Lying Leg Curl': { vb: [20, 30, 165, 110], fix: ['hip', 100, 88], face: -1,
     eq: [{ k: 'rect', x: 30, y: 95, w: 98, h: 6 }, { k: 'rect', x: 40, y: 101, w: 5, h: 33 }, { k: 'rect', x: 116, y: 101, w: 5, h: 33 }, { k: 'dot', at: { j: 'knee', to: 'ank', f: 0.88, d: 7 }, r: 4.5, c: 'pad' }],
     A: { t: 180, n: 182, th: 0, sh: 0, ft: 90, ua: 120, fa: 60 }, B: { sh: -110, ft: -20 } },
   'Calf Raise': { vb: [55, -20, 100, 160], fix: ['ball', 112, 114.5],
-    eq: [{ k: 'rect', x: 106, y: 114.5, w: 44, h: 19.5 }, { k: 'db', at: 'hand' }],
+    eq: [{ k: 'rect', x: 106, y: 114.5, w: 44, h: 19.5, z3: 14 }, { k: 'db', at: 'hand' }],
     A: { t: -90, th: 90, sh: 90, ft: -28, ua: 90, fa: 90 }, B: { ft: 50 } },
   'Adductor Machine': { view: 'top', hide: ['arms'], len: { t: 0, n: 0 }, vb: [50, 50, 100, 66], fix: ['hip', 100, 102],
     eq: [{ k: 'rect', x: 84, y: 98, w: 32, h: 14 }, { k: 'dot', at: { j: 'hip1', to: 'knee', f: 0.9, d: 7 }, r: 4, c: 'pad' }, { k: 'dot', at: { j: 'hip2', to: 'knee2', f: 0.9, d: -7 }, r: 4, c: 'pad' }],
@@ -915,7 +918,7 @@ const SKETCHES = {
     eq: [{ k: 'line', a: [125, 3], b: [175, 3], w: 4 }, { k: 'cable', a: [125, 4], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
     A: { t: -80, n: -75, th: 90, sh: 180, ft: 180, ua: -110, fa: 60 }, B: { t: -25, n: 20, ua: -55, fa: 115 } },
   'Weighted Crunch': { vb: [35, 55, 130, 75], fix: ['hip', 110, 120], floor: 127,
-    eq: [{ k: 'plate', at: 'hand', r: 7 }],
+    eq: [{ k: 'plate', at: 'hand', r: 7, z3: 'chest' }],
     A: { t: 180, th: -50, sh: 62, ft: 0, ua: -80, fa: 75 }, B: { t: 210, n: 215, ua: -50, fa: 105 } },
   'Machine Chest Press': { vb: [40, 0, 110, 140], fix: ['hip', 80, 100],
     eq: [{ k: 'rect', x: 60, y: 106.5, w: 36, h: 5 }, { k: 'rect', x: 74, y: 111.5, w: 5, h: 22.5 }, { k: 'line', a: [70.1, 100.9], b: [66.3, 50.3], w: 6 }, { k: 'lever', a: [96, 8], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
@@ -937,7 +940,91 @@ const SKETCHES = {
     A: { ua: 92, fa: 90 }, B: { fa: -52 } },
   'Bulgarian Split Squat': { vb: [15, 0, 135, 140], fix: ['ank', 110, 129],
     eq: [{ k: 'rect', x: 22, y: 103, w: 34, h: 6 }, { k: 'rect', x: 26, y: 109, w: 4, h: 25 }, { k: 'rect', x: 48, y: 109, w: 4, h: 25 }, { k: 'db', at: 'hand' }],
-    A: { t: -85, th: 60, sh: 85, th2: 120, sh2: 178, ft2: 180, ua: 90, fa: 90 }, B: { th: 5, sh: 95, th2: 125, sh2: 228 } }
+    A: { t: -85, th: 60, sh: 85, th2: 120, sh2: 178, ft2: 180, ua: 90, fa: 90 }, B: { th: 5, sh: 95, th2: 125, sh2: 228 } },
+  'Dumbbell Row': { vb: [25, 35, 140, 105], fix: ['hip', 80, 71],
+    eq: [{ k: 'rect', x: 40, y: 107, w: 85, h: 6 }, { k: 'rect', x: 46, y: 113, w: 5, h: 21 }, { k: 'rect', x: 112, y: 113, w: 5, h: 21 }, { k: 'db', at: 'hand' }],
+    A: { t: -8, th: 100, sh: 88, ft: 0, th2: 92, sh2: 180, ft2: 180, ua: 90, fa: 90, ua2: 92, fa2: 90 }, B: { ua: 200, fa: 95 } },
+  'T-Bar Row': { vb: [30, 0, 125, 140], fix: ['ank', 95, 129],
+    eq: [{ k: 'lever', a: [40, 131], b: 'hand', z3: 'mid' }, { k: 'plate', at: 'hand', r: 8, z3: 'onlever', from: [40, 131] }],
+    A: { t: -40, n: -30, th: 65, sh: 95, ua: 90, fa: 90 }, B: { ua: 150, fa: 85 } },
+  'Face Pull': { view: 'top', hide: ['legs'], len: { t: 0, n: 0 }, vb: [30, 20, 140, 82], fix: ['sho', 100, 88],
+    eq: [{ k: 'cable', a: [100, 24], b: 'hand' }, { k: 'cable', a: [100, 24], b: 'hand2' }, { k: 'dot', at: 'hand', r: 2.5 }, { k: 'dot', at: 'hand2', r: 2.5 }],
+    A: { ua: -95, fa: -95 }, B: { ua: -10, fa: -100 }, cap: 'Seen from above: pull the rope to your face, elbows out and back.' },
+  'Skull Crusher': { vb: [20, 30, 160, 110], fix: ['hip', 112, 92], floor: 134,
+    eq: [{ k: 'rect', x: 44, y: 99, w: 78, h: 5.5 }, { k: 'rect', x: 52, y: 104.5, w: 5, h: 29.5 }, { k: 'rect', x: 108, y: 104.5, w: 5, h: 29.5 }, { k: 'plate', at: 'hand', r: 6 }],
+    A: { t: 180, th: 14, sh: 90, ft: 0, ua: -100, fa: 140 }, B: { fa: 260 } },
+  'Incline Dumbbell Curl': { vb: [30, 30, 130, 110], fix: ['hip', 90, 95],
+    eq: [{ k: 'line', a: [84.6, 104.8], b: [52.4, 66.5], w: 7 }, { k: 'rect', x: 76, y: 101.5, w: 30, h: 5 }, { k: 'rect', x: 88, y: 106.5, w: 5, h: 27.5 }, { k: 'line', a: [66, 86], b: [70, 134], w: 4 }, { k: 'db', at: 'hand' }],
+    A: { t: -130, n: -110, th: 10, sh: 95, ft: 0, ua: 92, fa: 92 }, B: { fa: -45 } },
+  'Bayesian Cable Curl': { vb: [25, 0, 120, 140], fix: ['ank', 100, 129],
+    eq: [{ k: 'rect', x: 32, y: 20, w: 8, h: 114 }, { k: 'cable', a: [40, 115], b: 'hand' }, { k: 'dot', at: 'hand', r: 3 }],
+    A: { t: -88, th: 92, sh: 90, ua: 112, fa: 112, ua2: 90, fa2: 90 }, B: { fa: -20 } },
+  '~Neck Flexion Upright': { vb: [40, 0, 110, 140], fix: ['ank', 100, 129],
+    eq: [{ k: 'rect', x: 48, y: 20, w: 7, h: 114 }, { k: 'cable', a: [55, 28], b: 'head' }],
+    A: { t: -90, n: -98, th: 90, sh: 90, ua: 90, fa: 90 }, B: { n: -50 }, cap: 'Nod your chin toward your chest against the band or your hands.' },
+  '~Neck Extension Upright': { vb: [60, 0, 110, 140], fix: ['ank', 100, 129],
+    eq: [{ k: 'rect', x: 148, y: 20, w: 7, h: 114 }, { k: 'cable', a: [148, 28], b: 'head' }],
+    A: { t: -90, n: -50, th: 90, sh: 90, ua: 90, fa: 90 }, B: { n: -102 }, cap: 'Lift your head from chin-down to looking straight ahead.' },
+  '~Lateral Neck Upright': { view: 'front', vb: [50, 0, 125, 140], fix: ['ank', 112, 129],
+    eq: [],
+    A: { th: 85, sh: 90, ua: 100, fa: 95, n: -106 }, B: { n: -62 }, cap: 'Tilt your ear toward your shoulder. Do both sides.' },
+  'Neck Flexion': { vb: [20, 30, 160, 110], fix: ['hip', 112, 92], floor: 134,
+    eq: [{ k: 'rect', x: 72, y: 99, w: 60, h: 5.5 }, { k: 'rect', x: 78, y: 104.5, w: 5, h: 29.5 }, { k: 'rect', x: 120, y: 104.5, w: 5, h: 29.5 }],
+    A: { t: 180, n: 152, th: 14, sh: 90, ft: 0, hx: -10, hy: -9 }, B: { n: 228 } },
+  'Neck Extension': { vb: [15, 30, 165, 110], fix: ['hip', 100, 88], face: -1,
+    eq: [{ k: 'rect', x: 68, y: 95, w: 96, h: 6 }, { k: 'rect', x: 74, y: 101, w: 5, h: 33 }, { k: 'rect', x: 150, y: 101, w: 5, h: 33 }],
+    A: { t: 180, n: 140, th: 0, sh: 0, ft: 90, ua: 100, fa: 60 }, B: { n: 194 } },
+  'Lateral Neck Flexion': { view: 'front', vb: [20, 30, 160, 110], fix: ['hip', 110, 86], floor: 134,
+    eq: [{ k: 'rect', x: 72, y: 101, w: 88, h: 6 }, { k: 'rect', x: 80, y: 107, w: 5, h: 27 }, { k: 'rect', x: 148, y: 107, w: 5, h: 27 }],
+    A: { t: 180, n: 150, th: 2, sh: 2, ft: 0, th2: 4, sh2: 4, ft2: 0, ua: 10, fa: 10, ua2: 30, fa2: 60 }, B: { n: 216 } },
+  '45° Back Extension': { vb: [30, 30, 125, 108], fix: ['ank', 60, 120],
+    eq: [{ k: 'line', a: [112.3, 81.9], b: [101, 93.2], w: 7 }, { k: 'line', a: [104, 94], b: [100, 134], w: 4 }, { k: 'line', a: [56, 118], b: [58, 134], w: 4 }, { k: 'line', a: [55, 132], b: [106, 132], w: 4 }, { k: 'dot', at: [56.5, 116.5], r: 4, c: 'pad' }],
+    A: { t: 70, th: 135, sh: 135, ft: 45, ua: 95, fa: 95 }, B: { t: -45, ua: 150, fa: 150 } },
+  'Sissy Squat': { vb: [50, 0, 110, 140], fix: ['ball', 100, 133],
+    eq: [],
+    A: { t: -92, th: 88, sh: 92, ft: 15, ua: -5, fa: -5 }, B: { t: -122, th: 58, sh: 145, ft: 30, ua: 15, fa: 15 } },
+  'Standing Single-Leg Curl': { vb: [50, 0, 100, 140], fix: ['ank2', 95, 129],
+    eq: [{ k: 'rect', x: 120, y: 20, w: 7, h: 114 }, { k: 'rect', x: 104, y: 76, w: 5, h: 20 }, { k: 'dot', at: { j: 'knee', to: 'ank', f: 0.85, d: -6 }, r: 4, c: 'pad' }, { k: 'dot', at: 'hand', r: 2.5 }],
+    A: { t: -78, n: -80, th: 100, sh: 95, ft: 0, th2: 92, sh2: 90, ft2: 0, ua: 40, fa: 0 }, B: { sh: 215, ft: 200 } },
+  'Nordic Ham Curl': { vb: [40, 40, 145, 98], fix: ['knee', 100, 128.5],
+    eq: [{ k: 'rect', x: 64, y: 118, w: 4, h: 16 }, { k: 'dot', at: [70, 122.5], r: 3.5, c: 'pad' }],
+    A: { t: -90, th: 90, sh: 180, ft: 180, ua: 95, fa: -75 }, B: { t: -30, th: 150, ua: 40, fa: 40 } },
+  'Seated Calf Raise': { vb: [50, 40, 110, 100], fix: ['hip', 85, 95],
+    eq: [{ k: 'rect', x: 66, y: 101.5, w: 30, h: 5 }, { k: 'rect', x: 78, y: 106.5, w: 5, h: 27.5 }, { k: 'rect', x: 116, y: 125.5, w: 24, h: 8.5 }, { k: 'dot', at: { j: 'hip1', to: 'knee', f: 0.85, d: 6 }, r: 4, c: 'pad' }],
+    A: { t: -90, th: 0, sh: 90, ft: -25, ua: 70, fa: 20 }, B: { th: -14, sh: 85, ft: 35 } },
+  'Leg Press Calf Raise': { vb: [10, 35, 170, 105], fix: ['hip', 70, 100], floor: null,
+    eq: [{ k: 'line', a: [100, 112], b: [162, 50], w: 4, z3: 12 }, { k: 'line', a: [71, 112.6], b: [25, 86.6], w: 7 }, { k: 'line', a: [60, 113], b: [60, 136], w: 5 }, { k: 'off', a: 'ank', b: 'toe', d: -6.8, e: 9, w: 4.5 }],
+    A: { t: -150, th: -35, sh: -28, ft: -143, ua: 60, fa: 20 }, B: { ft: -83 } },
+  'Cable Hip Adduction': { view: 'front', vb: [40, 0, 140, 140], fix: ['ank2', 100, 129],
+    eq: [{ k: 'rect', x: 150, y: 8, w: 8, h: 126 }, { k: 'cable', a: [150, 126], b: 'ank' }],
+    A: { th: 65, sh: 65, th2: 90, sh2: 90, ua: -10, fa: -5, ua2: 95, fa2: 95 }, B: { th: 110, sh: 110 } },
+  'Sumo Goblet Squat': { view: 'front', vb: [50, 0, 125, 140], fix: ['ank', 128, 129],
+    eq: [{ k: 'db', at: 'hand', z3: 'goblet' }],
+    A: { th: 70, sh: 92, hx: -9, hy: 13 }, B: { th: 35, sh: 123 } },
+  'Goblet Squat': { vb: [55, 0, 100, 140], fix: ['ank', 100, 129],
+    eq: [{ k: 'db', at: 'hand', z3: 'goblet' }],
+    A: { t: -88, th: 90, sh: 90, hx: 9, hy: 12 }, B: { t: -62, th: 12, sh: 112 } },
+  'Machine Crunch': { vb: [45, 20, 110, 120], fix: ['hip', 85, 98],
+    eq: [{ k: 'rect', x: 66, y: 104.5, w: 34, h: 5 }, { k: 'rect', x: 80, y: 109.5, w: 5, h: 24.5 }, { k: 'rect', x: 55, y: 30, w: 7, h: 104 }],
+    A: { t: -95, th: 3, sh: 90, ft: 0, hx: 4, hy: -6 }, B: { t: -40 } },
+  'Hanging Knee Raise': { vb: [40, 0, 120, 165], fix: ['hand', 100, 22], floor: null,
+    eq: [{ k: 'line', a: [55, 22], b: [145, 22], w: 4, z3: 'zbar' }],
+    A: { t: -90, ua: -90, fa: -90, th: 90, sh: 90, ft: 30 }, B: { t: -82, th: -15, sh: 75 } },
+  'Seal Row': { vb: [20, 30, 165, 110], fix: ['hip', 100, 70], face: -1,
+    eq: [{ k: 'rect', x: 48, y: 77, w: 100, h: 6 }, { k: 'rect', x: 54, y: 83, w: 5, h: 51 }, { k: 'rect', x: 138, y: 83, w: 5, h: 51 }, { k: 'db', at: 'hand' }],
+    A: { t: 180, n: 182, th: 0, sh: 0, ft: 90, ua: 90, fa: 90 }, B: { ua: -20, fa: 90 } },
+  'Dumbbell Pullover': { vb: [20, 30, 160, 110], fix: ['hip', 112, 92], floor: 134,
+    eq: [{ k: 'rect', x: 44, y: 99, w: 78, h: 5.5 }, { k: 'rect', x: 52, y: 104.5, w: 5, h: 29.5 }, { k: 'rect', x: 108, y: 104.5, w: 5, h: 29.5 }, { k: 'db', at: 'hand', z3: 'mid' }],
+    A: { t: 180, th: 14, sh: 90, ft: 0, ua: 172, fa: 168 }, B: { ua: 272, fa: 268 } },
+  'Step-Up': { vb: [40, -20, 110, 160], fix: ['ank', 105, 106.6],
+    eq: [{ k: 'rect', x: 88, y: 112, w: 40, h: 22 }, { k: 'db', at: 'hand' }],
+    A: { t: -80, th: 10, sh: 95, ft: 0, th2: 112, sh2: 100, ft2: 0, ua: 90, fa: 90 }, B: { t: -90, th: 88, sh: 92, th2: 95, sh2: 125 } },
+  'Cable Hip Abduction': { view: 'front', vb: [25, 0, 140, 140], fix: ['ank2', 100, 129],
+    eq: [{ k: 'rect', x: 37, y: 8, w: 8, h: 126 }, { k: 'cable', a: [45, 126], b: 'ank' }],
+    A: { th: 92, sh: 92, th2: 90, sh2: 90, ua: 100, fa: 95, ua2: 178, fa2: 180 }, B: { th: 58, sh: 58 } },
+  'Side-Lying Hip Abduction': { view: 'front', vb: [20, 40, 150, 80], fix: ['hip', 100, 92], floor: 111,
+    eq: [{ k: 'rect', x: 30, y: 107, w: 130, h: 4 }],
+    A: { t: 180, n: 180, th: 2, sh: 2, ft: 0, th2: 4, sh2: 4, ft2: 0, ua: 10, fa: 10, ua2: 200, fa2: 300 }, B: { th: -32, sh: -32 } }
 };
 
 /* What each sketch highlights.
@@ -978,9 +1065,37 @@ const SK_INFO = {
   'Overhead Cable Triceps Extension': { p: ['triceps'], ang: [['elb', 'sho1', 'hand', 'Elbow']], tr: ['hand'] },
   'Straight-Arm Cable Pulldown': { p: ['lats'], s: ['triceps'], ang: [['sho', 'hip', 'elb', 'Shoulder']], tr: ['hand'] },
   'Hammer Curl': { p: ['brach', 'forearm'], s: ['biceps'], ang: [['elb', 'sho1', 'hand', 'Elbow']], tr: ['hand'] },
-  'Bulgarian Split Squat': { one: true, p: ['quads', 'glutes'], ang: [['knee', 'hip1', 'ank', 'Knee']], tr: ['hip'] }
+  'Bulgarian Split Squat': { one: true, p: ['quads', 'glutes'], ang: [['knee', 'hip1', 'ank', 'Knee']], tr: ['hip'] },
+  'Dumbbell Row': { one: true, p: ['lats', 'upper_back'], s: ['delt_r', 'biceps'], ang: [['elb', 'sho1', 'hand', 'Elbow']], tr: ['hand'] },
+  'T-Bar Row': { p: ['upper_back', 'lats'], s: ['delt_r', 'biceps'], ang: [['elb', 'sho1', 'hand', 'Elbow']], tr: ['hand'] },
+  'Face Pull': { p: ['delt_r', 'upper_back'], ang: [['sho1', 'fwd', 'elb', 'Arm']], tr: ['hand', 'hand2'] },
+  'Skull Crusher': { p: ['triceps'], ang: [['elb', 'sho1', 'hand', 'Elbow']], tr: ['hand'] },
+  'Incline Dumbbell Curl': { p: ['biceps'], s: ['brach'], ang: [['elb', 'sho1', 'hand', 'Elbow']], tr: ['hand'] },
+  'Bayesian Cable Curl': { one: true, p: ['biceps'], ang: [['elb', 'sho1', 'hand', 'Elbow']], tr: ['hand'] },
+  '~Neck Flexion Upright': { p: ['neck_f'], tr: ['head'] },
+  '~Neck Extension Upright': { p: ['neck_b'], tr: ['head'] },
+  '~Lateral Neck Upright': { one: true, p: ['neck_s'], tr: ['head'] },
+  'Neck Flexion': { p: ['neck_f'], tr: ['head'] },
+  'Neck Extension': { p: ['neck_b'], s: ['traps'], tr: ['head'] },
+  'Lateral Neck Flexion': { one: true, p: ['neck_s'], tr: ['head'] },
+  '45° Back Extension': { p: ['glutes', 'hams'], s: ['low_back'], ang: [['hip', 'knee', 'sho', 'Hip']], tr: ['head'] },
+  'Sissy Squat': { p: ['quads'], ang: [['knee', 'hip1', 'ank', 'Knee']], tr: ['knee'] },
+  'Standing Single-Leg Curl': { one: true, p: ['hams'], ang: [['knee', 'hip1', 'ank', 'Knee']], tr: ['ank'] },
+  'Nordic Ham Curl': { p: ['hams'], ang: [['knee', 'hip1', 'ank', 'Knee']], tr: ['head'] },
+  'Seated Calf Raise': { p: ['calves'], ang: [['ank', 'knee', 'toe', 'Ankle']], tr: ['knee'] },
+  'Leg Press Calf Raise': { p: ['calves'], ang: [['ank', 'knee', 'toe', 'Ankle']], tr: ['toe'] },
+  'Cable Hip Adduction': { one: true, p: ['adductors'], tr: ['ank'] },
+  'Sumo Goblet Squat': { p: ['adductors', 'glutes'], s: ['quads'], ang: [['knee', 'hip1', 'ank', 'Knee']], tr: ['hip'] },
+  'Goblet Squat': { p: ['quads', 'glutes'], ang: [['knee', 'hip1', 'ank', 'Knee']], tr: ['hip'] },
+  'Machine Crunch': { p: ['abs'], ang: [['hip', 'up', 'sho', 'Torso']], tr: ['head'] },
+  'Hanging Knee Raise': { p: ['abs'], ang: [['hip', 'sho', 'knee', 'Hip']], tr: ['knee'] },
+  'Seal Row': { p: ['upper_back', 'lats'], s: ['delt_r', 'biceps'], ang: [['elb', 'sho1', 'hand', 'Elbow']], tr: ['hand'] },
+  'Dumbbell Pullover': { p: ['lats'], s: ['chest'], ang: [['sho', 'hip', 'elb', 'Shoulder']], tr: ['hand'] },
+  'Step-Up': { one: true, p: ['quads', 'glutes'], ang: [['knee', 'hip1', 'ank', 'Knee']], tr: ['hip'] },
+  'Cable Hip Abduction': { one: true, p: ['glute_med'], ang: [['hip1', 'down', 'knee', 'Leg']], tr: ['ank'] },
+  'Side-Lying Hip Abduction': { one: true, p: ['glute_med'], ang: [['hip', 'knee2', 'knee', 'Legs apart']], tr: ['ank'] }
 };
-const MUSCLE_LABEL = { chest: 'Chest', delt_f: 'Front delts', delt_s: 'Side delts', delt_r: 'Rear delts', triceps: 'Triceps', biceps: 'Biceps', brach: 'Brachialis', forearm: 'Forearms', lats: 'Lats', upper_back: 'Upper back', traps: 'Traps', abs: 'Abs', low_back: 'Lower back', glutes: 'Glutes', glute_med: 'Outer glutes', quads: 'Quads', hams: 'Hamstrings', adductors: 'Inner thighs', calves: 'Calves' };
+const MUSCLE_LABEL = { chest: 'Chest', delt_f: 'Front delts', delt_s: 'Side delts', delt_r: 'Rear delts', triceps: 'Triceps', biceps: 'Biceps', brach: 'Brachialis', forearm: 'Forearms', lats: 'Lats', upper_back: 'Upper back', traps: 'Traps', abs: 'Abs', low_back: 'Lower back', glutes: 'Glutes', glute_med: 'Outer glutes', quads: 'Quads', hams: 'Hamstrings', adductors: 'Inner thighs', calves: 'Calves', neck_f: 'Front of neck', neck_b: 'Back of neck', neck_s: 'Side of neck' };
 const SK_ANG_COL = ['#47c6ff', '#f5d142'];
 // limb thickness (radius) at the near and far end of each segment
 const SK_R = { ua: [4.4, 3.2], fa: [3.3, 2.4], th: [6.4, 4.1], sh: [4.1, 2.4] };
@@ -1019,7 +1134,9 @@ const SK_MU = {
     upper_back: [{ t: [[26, -4.6], [40.4, -4.4]], w: 1.8 }],
     traps: [{ t: [[35.5, -4.4], [45, -1.5]], w: 1.6, pk: 0.4 }],
     low_back: [{ t: [[2.5, -3.6], [21, -3.5]], w: 1.4 }],
-    glutes: [{ t: [[-5, -4.5], [7.5, -4.7]], w: 2.9, pk: 0.45, late: true }]
+    glutes: [{ t: [[-5, -4.5], [7.5, -4.7]], w: 2.9, pk: 0.45, late: true }],
+    neck_f: [{ t: [[42.5, 2.3], [47.5, 2.6]], w: 1.3 }],
+    neck_b: [{ t: [[42.5, -2.6], [47.5, -2.5]], w: 1.4 }]
   },
   front: {
     delt_s: [{ s: 'ua', f: [-0.2, 0.44], c: 0.3, w: 0.62, pk: 0.4 }],
@@ -1034,7 +1151,8 @@ const SK_MU = {
     abs: [{ t: [[6, 1.8], [12, 1.8]], w: 1.35 }, { t: [[12.8, 1.9], [18.6, 1.9]], w: 1.4 }, { t: [[19.4, 2], [25.4, 2.1]], w: 1.45 }],
     lats: [{ t: [[31, 11.2], [16, 8.8]], w: 1.4 }],
     traps: [{ t: [[45.2, 3.4], [40.4, 12.4]], w: 1.7, pk: 0.38 }],
-    glute_med: [{ t: [[6, 11.4], [-1, 12.6]], w: 1.4 }]
+    glute_med: [{ t: [[6, 11.4], [-1, 12.6]], w: 1.4 }],
+    neck_s: [{ t: [[42, 3.6], [46.5, 3.5]], w: 1.2 }]
   },
   top: {
     chest: [{ t: [[1.6, 4.3], [12.4, 3.4]], w: 1.6 }],
@@ -1132,10 +1250,10 @@ function skAngle(J, g, spec) {
   const da = d(g[1]), db = d(g[2]);
   return { V, da, db, deg: Math.acos(Math.max(-1, Math.min(1, da[0] * db[0] + da[1] * db[1]))) / D2R };
 }
-function sketchHtml(name, like) {
-  const spec = hasOwn(SKETCHES, name) ? SKETCHES[name] : null;
-  if (!spec) return '';
-  const inf = hasOwn(SK_INFO, name) ? SK_INFO[name] : {};
+function sketchHtml(name) {
+  const rs = skResolve(name);
+  if (!rs) return '';
+  const spec = rs.spec, inf = rs.inf, like = rs.like && !rs.same ? rs.like : null;
   const MV = SK_MU[spec.view || 'side'];
   const vb = spec.vb || [0, 0, 200, 140];
   const f = (n) => +n.toFixed(1);
@@ -1161,10 +1279,9 @@ function sketchHtml(name, like) {
 function mountSketches(root) {
   const NS = 'http://www.w3.org/2000/svg';
   for (const svg of root.querySelectorAll('svg.sk[data-sk]')) {
-    const name = svg.getAttribute('data-sk');
-    const spec = hasOwn(SKETCHES, name) ? SKETCHES[name] : null;
-    if (!spec) continue;
-    const inf = hasOwn(SK_INFO, name) ? SK_INFO[name] : {};
+    const name = svg.getAttribute('data-sk'), rs = skResolve(name);
+    if (!rs) continue;
+    const spec = rs.spec, inf = rs.inf;
     const view = spec.view || 'side', MV = SK_MU[view], face = spec.face || 1, hide = spec.hide || [];
     const L = Object.assign({}, SK_LEN, spec.len || {});
     const vb = spec.vb || [0, 0, 200, 140];
@@ -1373,23 +1490,34 @@ function mountSketches(root) {
 }
 
 /* =====================================================================
-   3D VIEW for the presses: a figure you can turn to see where the elbows go.
-   Orthographic 3D: Y = up, X = along the bench (or forward when seated),
-   Z = sideways (+Z = the figure's right). Parts are painted back to front.
-   The arms come from a simple press model: at the bottom the forearm lines up
-   with the push direction (stacked under the bar or handle), so grip width
-   decides how far the elbows flare. Proportions are an average build.
+   3D VIEW: every exercise sketch can be turned around in 3D.
+   The presses (bench, incline, chest press, shoulder press and their dumbbell /
+   Smith / machine versions) use a press model with grip buttons. Everything
+   else is built from its 2D sketch: a side view gets its depth (shoulders and
+   hips their width, the far arm and leg go to the other side), front and top
+   views are stood up the same way.
+   Orthographic 3D: Y = up, X = the way the figure faces (or along the bench),
+   Z = sideways. Parts are painted back to front.
    ===================================================================== */
 const v3 = {
   add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
   sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
   mul: (a, k) => [a[0] * k, a[1] * k, a[2] * k],
   dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cross: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
   len: (a) => Math.hypot(a[0], a[1], a[2]),
   norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
   perp: (a, n) => { const k = a[0] * n[0] + a[1] * n[1] + a[2] * n[2]; return [a[0] - n[0] * k, a[1] - n[1] * k, a[2] - n[2] * k]; },   // part of a across n
+  mid: (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2],
   mz: (a) => [a[0], a[1], -a[2]]                    // mirror to the figure's left
 };
+// turn v by the smallest rotation that takes direction a onto direction b (both unit); `axis` is used if they are opposite
+function sk3Turn(a, b, v, axis) {
+  const k = v3.cross(a, b), s = v3.len(k), c = v3.dot(a, b);
+  if (s < 1e-5) return c > 0 ? v : v3.sub(v3.mul(axis, 2 * v3.dot(axis, v)), v);
+  const n = v3.mul(k, 1 / s);
+  return v3.add(v3.add(v3.mul(v, c), v3.mul(v3.cross(n, v), s)), v3.mul(n, v3.dot(n, v) * (1 - c)));
+}
 const SK3_L1 = 22, SK3_L2 = 20;                      // upper arm; forearm to the middle of the grip
 // torso as overlapping spheres: [up the spine from the hip centre, toward the chest, sideways, radius]
 const SK3_TORSO = [[-2, -0.5, 7, 7.2], [-3, -1, 0, 7.5], [12, 0.5, 4, 8], [22, 1.5, 5, 8.6], [30, 2, 6.5, 8.6], [37, 1, 9.5, 7], [40, 0, 13, 5.2]];
@@ -1398,7 +1526,7 @@ const SK3_LYING = [['3/4', 35, 25], ['Side', 0, 3], ['From feet', 90, 16], ['Top
 const SK3_SEATED = [['3/4', 35, 18], ['Side', 0, 3], ['Front', 90, 8], ['Top', 0, 86]];
 const SK3_UP = [0, 1, 0];
 const SK3_SEAT = { knee: [31, -2, 12], ank: [33, -32, 13], toe: [42, -34.5, 13.5] };
-/* kind: 'chest' = hands come down to the chest, grip width can be changed; 'overhead' = shoulder press.
+/* Presses. kind: 'chest' = hands come down to the chest, grip width can be changed; 'overhead' = shoulder press.
    hip = hip centre; A = up the spine; F = out of the chest; P = push direction; hf = head offset toward the face.
    leg = right knee/ankle/toe relative to the hip centre (the left leg is mirrored).
    boxes = bench and machine parts {c: centre, h: half sizes along ax (default world X, Y, Z)}.
@@ -1414,6 +1542,40 @@ const SK3 = {
     boxes: [{ c: [8, -2, 0], h: [12, 2.5, 11] }, { c: [-9.6, 32, 0], h: [2.5, 22, 11] }, { c: [4, -16.5, 0], h: [2, 12, 8] }] },
   'Shoulder Press': { kind: 'overhead', hip: [0, 8, 0], A: [0, 1, 0], F: [1, 0, 0], P: SK3_UP, hf: 1, gear: 'dumbbells', views: SK3_SEATED, t: [6, 32, 0], vb: [-70, -70, 140, 136], floor: -28.5, leg: SK3_SEAT,
     boxes: [{ c: [8, -2, 0], h: [12, 2.5, 11] }, { c: [-9.6, 32, 0], h: [2.5, 22, 11] }, { c: [4, -16.5, 0], h: [2, 12, 8] }] }
+};
+// press versions with different gear: name → [press, gear]
+const SK3_ALIAS = {
+  'Dumbbell Bench Press': ['Bench Press', 'dumbbells'], 'Smith Machine Bench Press': ['Bench Press', 'barbell'],
+  'Incline Dumbbell Press': ['Incline Bench Press', 'dumbbells'], 'Incline Smith Machine Press': ['Incline Bench Press', 'barbell'], 'Incline Machine Press': ['Incline Bench Press', 'handles'],
+  'Smith Machine Shoulder Press': ['Shoulder Press', 'barbell'], 'Standing Overhead Press': ['Shoulder Press', 'barbell'], 'Arnold Press': ['Shoulder Press', 'dumbbells']
+};
+/* Muscles in 3D. Torso patches sit in torso coordinates [up the spine, toward the chest, sideways]:
+   c = centre, a / b = half-axes [direction…, length], n = the way the patch faces (mirrored to both sides).
+   Limb patches: s = segment (ua upper arm, fa forearm, th thigh, sh shin, nk neck), f = centre along it (0–1),
+   h = half-length (share of the segment), side = ant / post / out / in, o = distance from the bone, w = half-width. */
+const SK3_MU = {
+  chest: [{ c: [32, 10.2, 6.5], a: [0.35, 0, 0.9, 5.6], b: [0.9, 0, -0.35, 3.9], n: [0, 1, 0.25] }],
+  abs: [{ c: [9, 9.4, 2.2], a: [1, 0, 0, 2.9], b: [0, 0, 1, 1.9], n: [0, 1, 0.1] }, { c: [15.5, 9.8, 2.3], a: [1, 0, 0, 2.9], b: [0, 0, 1, 1.9], n: [0, 1, 0.1] }, { c: [22, 10.4, 2.4], a: [1, 0, 0, 2.9], b: [0, 0, 1, 2], n: [0, 1, 0.1] }],
+  lats: [{ c: [24, -3.5, 9.8], a: [1, 0, -0.25, 8.5], b: [0, 0.86, 0.5, 3], n: [0, -0.5, 0.86] }],
+  upper_back: [{ c: [34, -7.8, 4.5], a: [0.3, 0, 1, 4.5], b: [1, 0, -0.3, 3.4], n: [0, -1, 0] }],
+  traps: [{ c: [41.5, -3.5, 5.5], a: [-0.25, 0, 1, 5], b: [0.6, 0.8, 0, 2.4], n: [0.8, -0.6, 0] }],
+  low_back: [{ c: [10, -7.2, 2.8], a: [1, 0, 0, 7], b: [0, 0, 1, 1.8], n: [0, -1, 0] }],
+  glutes: [{ c: [-2, -7.6, 5.5], a: [1, 0, 0.2, 5.5], b: [0, 0, 1, 4.4], n: [0, -1, 0.3] }],
+  glute_med: [{ c: [4, -1, 12.6], a: [1, 0, 0, 4.5], b: [0, 1, 0, 3.4], n: [0, 0, 1] }],
+  biceps: [{ s: 'ua', f: 0.55, h: 0.32, side: 'ant', o: 2.7, w: 2 }],
+  triceps: [{ s: 'ua', f: 0.5, h: 0.36, side: 'post', o: 2.8, w: 2.3 }],
+  brach: [{ s: 'ua', f: 0.78, h: 0.18, side: 'out', o: 2.4, w: 1.6 }],
+  forearm: [{ s: 'fa', f: 0.3, h: 0.28, side: 'ant', o: 2.2, w: 1.8 }],
+  delt_f: [{ s: 'ua', f: 0.1, h: 0.2, side: 'ant', o: 3.4, w: 2.8 }],
+  delt_s: [{ s: 'ua', f: 0.1, h: 0.22, side: 'out', o: 3.6, w: 3 }],
+  delt_r: [{ s: 'ua', f: 0.1, h: 0.2, side: 'post', o: 3.4, w: 2.8 }],
+  quads: [{ s: 'th', f: 0.52, h: 0.4, side: 'ant', o: 4.6, w: 3.6 }],
+  hams: [{ s: 'th', f: 0.52, h: 0.38, side: 'post', o: 4.4, w: 3.2 }],
+  adductors: [{ s: 'th', f: 0.3, h: 0.3, side: 'in', o: 4.4, w: 2.8 }],
+  calves: [{ s: 'sh', f: 0.3, h: 0.28, side: 'post', o: 3.3, w: 2.6 }],
+  neck_f: [{ s: 'nk', f: 0.45, h: 0.3, side: 'ant', o: 2.5, w: 1.8 }],
+  neck_b: [{ s: 'nk', f: 0.45, h: 0.3, side: 'post', o: 2.5, w: 2 }],
+  neck_s: [{ s: 'nk', f: 0.45, h: 0.3, side: 'out', o: 2.5, w: 1.6 }]
 };
 // two-bone reach in 3D: elbow for a hand target, bending toward `pole`
 function sk3IK(S, H, pole) {
@@ -1455,181 +1617,406 @@ function sk3Angles(sp, arm) {
   const tilt = Math.acos(Math.max(-1, Math.min(1, v3.dot(v3.norm(v3.sub(arm.H, arm.E)), P)))) / D2R;
   return { ref, ad, flare, tilt };
 }
+
+/* ---- painter: projects, shades and paints back to front into reused SVG elements ---- */
+function sk3Painter(svg, vb) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const pool = (g, tag) => ({ g, tag, els: [], i: 0 });
+  const pools = [pool(svg.querySelector('.sk-dyn'), 'path'), pool(svg.querySelector('.sk3-top'), 'path'), pool(svg.querySelector('.sk3-top'), 'text')];
+  const P = { px: vb[2] / 330 };
+  let c = [0, 0, 1], rt = [1, 0, 0], up = [0, 1, 0], T = [0, 0, 0], parts = [];
+  const sty = (o) => { let s = ''; for (const k in o) { const v = o[k]; s += `${k}:${typeof v === 'number' ? Math.round(v * 1000) / 1000 + (k === 'opacity' ? '' : 'px') : v};`; } return s; };
+  const el = (pl, cls, style) => {
+    let e = pl.els[pl.i];
+    if (!e) { e = document.createElementNS(NS, pl.tag); pl.g.appendChild(e); pl.els.push(e); }
+    pl.i++;
+    if (e.getAttribute('class') !== cls) e.setAttribute('class', cls);
+    e.setAttribute('style', style ? sty(style) : '');
+    return e;
+  };
+  P.begin = (cam, target) => {
+    const yw = cam.yaw * D2R, pt = cam.pitch * D2R;
+    c = [Math.sin(yw) * Math.cos(pt), Math.sin(pt), Math.cos(yw) * Math.cos(pt)];   // toward the camera
+    rt = [Math.cos(yw), 0, -Math.sin(yw)]; up = [-Math.sin(yw) * Math.sin(pt), Math.cos(pt), -Math.cos(yw) * Math.sin(pt)];
+    T = target; parts = []; pools.forEach((p) => { p.i = 0; });
+    P.c = c;
+  };
+  P.pr = (p) => { const d = v3.sub(p, T); return [v3.dot(d, rt), -v3.dot(d, up)]; };
+  P.dir = (v) => [v3.dot(v, rt), -v3.dot(v, up)];
+  P.dep = (p) => v3.dot(v3.sub(p, T), c);
+  P.tone = (p) => {                                  // nearer = lighter
+    const k = Math.max(0, Math.min(1, (P.dep(p) + 45) / 90));
+    return `rgb(${Math.round(120 + 81 * k)},${Math.round(130 + 80 * k)},${Math.round(143 + 77 * k)})`;
+  };
+  P.path = (layer, d, cls, style) => { el(pools[layer], cls, style).setAttribute('d', d); };
+  P.text = (s, xy, style) => { const e = el(pools[2], 'sk-num', style); e.setAttribute('x', skF(xy[0])); e.setAttribute('y', skF(xy[1])); e.textContent = s; };
+  P.part = (p, fn) => parts.push([P.dep(p), fn]);
+  P.flush = () => { parts.sort((a, b) => a[0] - b[0]); for (const [, fn] of parts) fn(); parts = []; };
+  P.end = () => { for (const pl of pools) for (let i = pl.i; i < pl.els.length; i++) { const e = pl.els[i]; if (pl.tag === 'text') e.textContent = ''; else e.setAttribute('d', ''); } };
+  P.circ = (q, r) => `M${skF(q[0] - r)} ${skF(q[1])}A${skF(r)} ${skF(r)} 0 1 0 ${skF(q[0] + r)} ${skF(q[1])}A${skF(r)} ${skF(r)} 0 1 0 ${skF(q[0] - r)} ${skF(q[1])}Z`;
+  P.poly = (pts) => 'M' + pts.map(skPt).join('L') + 'Z';
+  P.line = (pts) => 'M' + pts.map(skPt).join('L');
+  P.hull = (pts) => {                                // convex hull (monotone chain)
+    pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], hi = [];
+    for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+    return lo.slice(0, -1).concat(hi.slice(0, -1));
+  };
+  P.cap = (a, b, ra, rb, cls, style) => {           // limb / bar: a capsule between two points
+    const A2 = P.pr(a), B2 = P.pr(b);
+    P.path(0, Math.hypot(B2[0] - A2[0], B2[1] - A2[1]) < 0.4 ? P.circ(A2, Math.max(ra, rb)) : skCapsule(A2, B2, ra, rb), cls, style);
+  };
+  P.ball = (p, r, cls, style) => P.path(0, P.circ(P.pr(p), r), cls, style);
+  const across = (n) => { const e1 = v3.norm(v3.perp(Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], n)); return [e1, v3.cross(n, e1)]; };
+  P.ring = (C, n, r, k) => { const [e1, e2] = across(n), out = []; for (let i = 0; i < k; i++) { const t = (i / k) * Math.PI * 2; out.push(P.pr(v3.add(C, v3.add(v3.mul(e1, Math.cos(t) * r), v3.mul(e2, Math.sin(t) * r))))); } return out; };
+  P.disc = (C, n, r, th, cls) => {                   // weight plate: short cylinder, see-through so the arm stays visible
+    const f1 = v3.add(C, v3.mul(n, th / 2)), f2 = v3.sub(C, v3.mul(n, th / 2));
+    P.path(0, P.poly(P.hull(P.ring(f1, n, r, 28).concat(P.ring(f2, n, r, 28)))), cls ? cls + '-side' : 'sk3-plate-side', { opacity: 0.8 });
+    const nf = P.dep(f1) > P.dep(f2) ? f1 : f2;
+    if (Math.abs(v3.dot(n, c)) > 0.08) P.path(0, P.poly(P.ring(nf, n, r, 28)), cls || 'sk-load', { opacity: 0.8 });
+    P.path(0, P.circ(P.pr(nf), Math.min(2.2, r * 0.4)), 'sk-hole');
+  };
+  P.oval = (C, u1, u2, N, lvl, op) => {              // a muscle patch, shown when it faces the camera
+    const f = v3.dot(N, c);
+    if (f < -0.15) return;
+    const pts = [];
+    for (let i = 0; i < 20; i++) { const t = (i / 20) * Math.PI * 2; pts.push(P.pr(v3.add(C, v3.add(v3.mul(u1, Math.cos(t)), v3.mul(u2, Math.sin(t)))))); }
+    P.path(0, P.poly(pts), lvl === 'p' ? 'sk-mp' : 'sk-ms', { opacity: op * Math.max(0, Math.min(1, (f + 0.15) / 0.4)) });
+  };
+  P.box = (b) => {                                   // bench / machine part, light from above
+    const ax = b.ax || [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    for (let i = 0; i < 3; i++) for (const s of [1, -1]) {
+      const n = v3.mul(ax[i], s);
+      if (v3.dot(n, c) <= 0.01) continue;
+      const j = (i + 1) % 3, k = (i + 2) % 3, C = v3.add(b.c, v3.mul(n, b.h[i]));
+      const q = (sj, sk) => P.pr(v3.add(C, v3.add(v3.mul(ax[j], sj * b.h[j]), v3.mul(ax[k], sk * b.h[k]))));
+      const lit = 0.35 + 0.65 * Math.max(0, v3.dot(n, [0.27, 0.9, 0.34]));
+      P.path(0, P.poly([q(1, 1), q(-1, 1), q(-1, -1), q(1, -1)]), 'sk3-box', { fill: `rgb(${Math.round(26 + 30 * lit)},${Math.round(32 + 36 * lit)},${Math.round(40 + 42 * lit)})` });
+    }
+  };
+  P.floor = (y, at, r) => P.path(0, P.poly(P.ring([at[0], y, at[2]], [0, 1, 0], r, 32)), 'sk3-floor');
+  P.arc = (V, d1, d2, R, col, vis, label) => {       // angle arc + number, on top of everything
+    const arc = [];
+    for (let i = 0; i <= 12; i++) { const t = i / 12; arc.push(P.pr(v3.add(V, v3.mul(v3.norm(v3.add(v3.mul(d1, 1 - t), v3.mul(d2, t))), R)))); }
+    P.path(1, P.line(arc), 'sk-arc', { stroke: col, 'stroke-width': 1.7 * P.px, opacity: vis });
+    P.text(label, P.pr(v3.add(V, v3.mul(v3.norm(v3.add(d1, d2)), R + 6))), { fill: col, 'font-size': 12.5 * P.px, 'stroke-width': 3 * P.px, opacity: vis });
+  };
+  P.ref = (V, d, R, col, vis) => P.path(1, P.line([P.pr(V), P.pr(v3.add(V, v3.mul(d, R)))]), 'sk-refl', { stroke: col, 'stroke-width': 1.2 * P.px, 'stroke-dasharray': `${2.5 * P.px}px ${2.5 * P.px}px`, opacity: vis });
+  P.trace = (pts) => P.path(1, P.line(pts.map(P.pr)), 'sk-trace', { 'stroke-width': 1.4 * P.px, 'stroke-dasharray': `${2.5 * P.px}px ${3.5 * P.px}px` });
+  return P;
+}
+
+/* ---- the figure: B = { hip, sho, head, A (up the spine), F (front), face, top, R / Lf = right / left
+   { sho, elb, hand, hip, knee, ank, toe }, arms, legs, one (only the right side works) } ---- */
+// muscle patches for a figure, tagged with the body part they sit on (so they paint with it)
+function sk3Patches(B, mus) {
+  const L = v3.norm(v3.cross(B.A, B.F)), rs = Math.sign(v3.dot(v3.sub(B.R.sho, B.sho), L)) || 1;
+  const tp = (a, f, l) => v3.add(B.hip, v3.add(v3.mul(B.A, a), v3.add(v3.mul(B.F, f), v3.mul(L, l))));
+  const td = (a, f, l) => v3.add(v3.mul(B.A, a), v3.add(v3.mul(B.F, f), v3.mul(L, l)));
+  const out = [];
+  for (const [k, lvl] of mus) for (const m of SK3_MU[k] || []) {
+    if (!m.c) continue;
+    for (const s of B.one ? [rs] : [1, -1]) {
+      const v = (x) => td(x[0], x[1], x[2] * s);
+      out.push({ part: 'torso', C: tp(m.c[0], m.c[1], m.c[2] * s), u1: v3.mul(v3.norm(v(m.a)), m.a[3]), u2: v3.mul(v3.norm(v(m.b)), m.b[3]), N: v3.norm(v(m.n)), lvl });
+    }
+  }
+  const limb = (part, seg, a, b, s) => {
+    const d = v3.norm(v3.sub(b, a)), len = v3.len(v3.sub(b, a)), rest = seg === 'nk' ? B.A : v3.mul(B.A, -1), Lo = v3.mul(L, s * rs);
+    const ant = v3.norm(v3.perp(sk3Turn(rest, d, B.F, L), d)), lat = v3.norm(v3.perp(sk3Turn(rest, d, Lo, B.F), d));
+    for (const [k, lvl] of mus) for (const m of SK3_MU[k] || []) {
+      if (m.s !== seg) continue;
+      if (seg === 'nk' ? (m.side !== 'out' && s < 0) || (m.side === 'out' && B.one && s < 0) : B.one && s < 0) continue;
+      const dir = m.side === 'ant' ? ant : m.side === 'post' ? v3.mul(ant, -1) : m.side === 'out' ? lat : v3.mul(lat, -1);
+      out.push({ part, C: v3.add(v3.add(a, v3.mul(d, m.f * len)), v3.mul(dir, m.o)), u1: v3.mul(d, m.h * len), u2: v3.mul(v3.norm(v3.cross(d, dir)), m.w), N: dir, lvl });
+    }
+  };
+  for (const [S, s, key] of [[B.R, 1, 'R'], [B.Lf, -1, 'L']]) {
+    const g = { ua: [S.sho, S.elb], fa: [S.elb, S.hand], th: [S.hip, S.knee], sh: [S.knee, S.ank] };
+    for (const seg of ['ua', 'fa', 'th', 'sh']) if (g[seg][0] && g[seg][1]) limb(key + seg, seg, g[seg][0], g[seg][1], s);
+    limb('head', 'nk', tp(42, 0, 0), B.head, s);
+  }
+  return out;
+}
+function sk3Body(P, B, mus, u) {
+  const L = v3.norm(v3.cross(B.A, B.F));
+  const tp = (a, f, l) => v3.add(B.hip, v3.add(v3.mul(B.A, a), v3.add(v3.mul(B.F, f), v3.mul(L, l))));
+  const patches = sk3Patches(B, mus);
+  const paint = (part) => { for (const q of patches) if (q.part === part) P.oval(q.C, q.u1, q.u2, q.N, q.lvl, q.lvl === 'p' ? 0.7 + 0.3 * u : 0.9); };
+  const center = tp(20, 1, 0);
+  P.part(center, () => {
+    const pts = [];
+    for (const [a, f, l, r] of SK3_TORSO) for (const s of l ? [1, -1] : [1]) {
+      const C = P.pr(tp(a, f, l * s));
+      for (let i = 0; i < 18; i++) { const t = (i / 18) * Math.PI * 2; pts.push([C[0] + Math.cos(t) * r, C[1] + Math.sin(t) * r]); }
+    }
+    P.path(0, P.poly(P.hull(pts)), 'sk3-b', { fill: P.tone(center) });
+    paint('torso');
+  });
+  P.part(B.head, () => {
+    P.cap(tp(42, 0, 0), B.head, 3.1, 2.9, 'sk3-b', { fill: P.tone(B.head) });
+    paint('head');
+    const hc = P.pr(B.head), fd = v3.dot(B.face, P.c), fo = P.dir(B.face), tv = P.dir(B.top);
+    P.path(0, P.circ(hc, 7), 'sk-hair');
+    if (fd > -0.25) P.path(0, P.circ([hc[0] + fo[0] * 2 - tv[0] * 0.8, hc[1] + fo[1] * 2 - tv[1] * 0.8], 5.3), 'sk3-face', { fill: P.tone(B.head) });
+    if (fd > 0.25) { const side = v3.norm(v3.cross(B.top, B.face)); for (const s of [1, -1]) P.ball(v3.add(B.head, v3.add(v3.mul(B.face, 6.3), v3.add(v3.mul(B.top, 1.2), v3.mul(side, 2.5 * s)))), 0.95, 'sk-eye'); }
+  });
+  for (const [S, key] of [[B.R, 'R'], [B.Lf, 'L']]) {
+    if (B.legs) {
+      const t1 = v3.mid(S.hip, S.knee), t2 = v3.mid(S.knee, S.ank);
+      P.part(t1, () => { P.cap(S.hip, S.knee, 6.4, 4.1, 'sk3-b', { fill: P.tone(t1) }); paint(key + 'th'); });
+      P.part(t2, () => { P.cap(S.knee, S.ank, 4.1, 2.4, 'sk3-b', { fill: P.tone(t2) }); paint(key + 'sh'); });
+      P.part(S.toe, () => P.cap(S.ank, S.toe, 2.6, 2.1, 'sk3-b', { fill: P.tone(S.toe) }));
+    }
+    if (B.arms) {
+      const ua = v3.mid(S.sho, S.elb), fa = v3.mid(S.elb, S.hand);
+      P.part(ua, () => { P.cap(S.sho, S.elb, 4.4, 3.2, 'sk3-b', { fill: P.tone(ua) }); paint(key + 'ua'); });
+      P.part(fa, () => { P.cap(S.elb, S.hand, 3.3, 2.4, 'sk3-b', { fill: P.tone(fa) }); paint(key + 'fa'); });
+      P.part(S.hand, () => P.ball(S.hand, 2.7, 'sk3-b', { fill: P.tone(S.hand) }));
+    }
+  }
+}
+// the camera turn (of four diagonal views) that shows the main muscles best
+function sk3BestTurn(bodies, mus, turns, pitch) {
+  const main = mus.filter((x) => x[1] === 'p');
+  if (!main.length) return turns[0];
+  let best = turns[0], score = -1;
+  for (const yw of turns) {
+    const y = yw * D2R, pt = pitch * D2R, c = [Math.sin(y) * Math.cos(pt), Math.sin(pt), Math.cos(y) * Math.cos(pt)];
+    let sc = 0;
+    for (const B of bodies) for (const q of sk3Patches(B, main)) sc += Math.max(0, v3.dot(q.N, c));
+    if (sc > score + 0.01) { score = sc; best = yw; }
+  }
+  return best;
+}
+const sk3Mus = (inf) => (inf.p || []).map((k) => [k, 'p']).concat((inf.s || []).map((k) => [k, 's']));
+// what's in the hands: a barbell, dumbbells, machine handles
+function sk3Barbell(P, a, b, r) {
+  const hd = v3.norm(v3.sub(b, a));
+  const o1 = v3.sub(a, v3.mul(hd, 22)), o2 = v3.add(b, v3.mul(hd, 22));
+  P.part(v3.mid(a, b), () => P.cap(a, b, 1.1, 1.1, 'sk3-steel'));
+  for (const [h, e, s] of [[a, o1, -1], [b, o2, 1]]) {
+    P.part(v3.mid(h, e), () => P.cap(h, e, 1.1, 1.1, 'sk3-steel'));
+    const pc = v3.add(h, v3.mul(hd, 16 * s));
+    P.part(pc, () => P.disc(pc, hd, r, 3.5));
+  }
+}
+function sk3Dumbbell(P, h, axis, r, bias) {
+  P.part(v3.add(h, v3.mul(P.c, bias || 0.1)), () => {
+    P.cap(v3.sub(h, v3.mul(axis, 5)), v3.add(h, v3.mul(axis, 5)), 1.2, 1.2, 'sk3-steel');
+    for (const e of [-6, 6]) P.disc(v3.add(h, v3.mul(axis, e)), axis, r, 2.5);
+  });
+}
+
+/* ---- press model: arms from the press, grip buttons, flare readout ---- */
+function sk3PressModel(name) {
+  const al = hasOwn(SK3_ALIAS, name) ? SK3_ALIAS[name] : null, key = al ? al[0] : name, sp = SK3[key], gear = al ? al[1] : sp.gear;
+  const inf = hasOwn(SK_INFO, key) ? SK_INFO[key] : {}, mus = sk3Mus(inf);
+  const Z = [0, 0, 1], tp = (a, f, l) => v3.add(sp.hip, v3.add(v3.mul(sp.A, a), v3.add(v3.mul(sp.F, f), v3.mul(Z, l))));
+  let grip = 1, press = sk3Press(sp, grip);
+  const M = { kind: 'press', name, views: sp.views, vb: sp.vb, t: sp.t, grips: sp.kind === 'chest', overhead: sp.kind !== 'chest', like: al ? key : null };
+  M.setGrip = (i) => { grip = i; press = sk3Press(sp, grip); };
+  M.readout = () => sk3Angles(sp, press(0));
+  M.draw = (P, u) => {
+    if (sp.floor != null) P.floor(sp.floor, sp.t, 50);
+    for (const b of sp.boxes || []) P.box(b);
+    const arm = press(u), leg = (s) => { const m = (p) => (s > 0 ? p : v3.mz(p)); return { hip: tp(0, 0, 8 * s), knee: v3.add(sp.hip, m(sp.leg.knee)), ank: v3.add(sp.hip, m(sp.leg.ank)), toe: v3.add(sp.hip, m(sp.leg.toe)) }; };
+    const R = Object.assign({ sho: arm.S, elb: arm.E, hand: arm.H }, leg(1)), Lf = Object.assign({ sho: v3.mz(arm.S), elb: v3.mz(arm.E), hand: v3.mz(arm.H) }, leg(-1));
+    const head = tp(52, sp.hf, 0);
+    sk3Body(P, { hip: sp.hip, sho: tp(40, 0, 0), head, A: sp.A, F: sp.F, face: sp.F, top: sp.A, R, Lf, arms: true, legs: true, one: false }, mus, u);
+    if (gear === 'dumbbells') for (const h of [R.hand, Lf.hand]) sk3Dumbbell(P, h, Z, 4.8);
+    else if (gear === 'handles') for (const h of [R.hand, Lf.hand]) P.part(v3.add(h, v3.mul(sp.F, 0.5)), () => P.cap(v3.sub(h, v3.mul(sp.A, 3.6)), v3.add(h, v3.mul(sp.A, 3.6)), 1.5, 1.5, 'sk3-handle'));
+    else sk3Barbell(P, Lf.hand, R.hand, 13);
+    P.flush();
+    const tr = []; for (let i = 0; i <= 16; i++) tr.push(press(i / 16).H);
+    P.trace(tr);
+    const g = sk3Angles(sp, arm), vis = Math.max(0, Math.min(1, (0.6 - u) / 0.25));   // flare only means something near the bottom
+    for (const v of [g.ref, g.ad]) P.ref(arm.S, v, 18, SK_ANG_COL[0], vis);
+    P.arc(arm.S, g.ref, g.ad, 11, SK_ANG_COL[0], vis, Math.round(g.flare) + '°');
+  };
+  return M;
+}
+
+/* ---- lift model: a 2D sketch stood up in 3D ---- */
+function sk3LiftModel(name, r) {
+  const spec = r.spec, inf = r.inf, view = spec.view || 'side', face = spec.face || 1, hide = spec.hide || [], w3 = spec.w3 || {};
+  const vb2 = spec.vb || [0, 0, 200, 140], cx = vb2[0] + vb2[2] / 2, cy = vb2[1] + vb2[3] / 2;
+  const [A0, B0] = skPoses(spec), keys = Array.from(new Set(Object.keys(A0).concat(Object.keys(B0))));
+  const poseAt = (u) => { const p = {}; for (const k of keys) { const a = A0[k], b = B0[k]; p[k] = a == null ? b : b == null ? a : a + (b - a) * u; } return p; };
+  const legTop = view === 'top' && hide.includes('arms'), sit = spec.pose3 === 'sit' || legTop;
+  const W = view === 'side' ? (q, z) => [q[0] - cx, cy - q[1], z] : view === 'front' ? (q, x) => [x, cy - q[1], cx - q[0]] : (q, y) => [cy - q[1], y, cx - q[0]];
+  const floorY = view === 'top' ? (sit ? -34.4 : -66.4) : spec.floor === null ? null : cy - (spec.floor || 134);
+  const bilateral = !inf.one, mus = sk3Mus(inf), fwd = view === 'side' ? [face, 0, 0] : [1, 0, 0];
+  const body = (u) => {
+    const p = poseAt(u), J = skJoints(p, spec), B = { J, arms: !hide.includes('arms') || legTop, legs: !hide.includes('legs') || (view === 'top' && !legTop), one: !!inf.one };
+    if (view === 'side') {
+      B.hip = W(J.hip, 0); B.sho = W(J.sho, 0); B.head = W(J.head, 0);
+      B.A = v3.norm(v3.sub(B.sho, B.hip));
+      const f2 = skRot(skDir(p.t), face), fh = skDir(p.n + 90 * face), th = skDir(p.n);
+      B.F = v3.norm([f2[0], -f2[1], 0]); B.face = [fh[0], -fh[1], 0]; B.top = [th[0], -th[1], 0];
+      const ze = w3.elb || 13, zh = w3.hand || 13;
+      B.R = { sho: W(J.sho1, 13), elb: W(J.elb, ze), hand: W(J.hand, zh), hip: W(J.hip1, 8), knee: W(J.knee, 9.5), ank: W(J.ank, 9.5), toe: W(J.toe, 10) };
+      B.Lf = { sho: W(J.sho2, -13), elb: W(J.elb2, -ze), hand: W(J.hand2, -zh), hip: W(J.hip2, -8), knee: W(J.knee2, -9.5), ank: W(J.ank2, -9.5), toe: W(J.toe2, -10) };
+    } else if (view === 'front') {
+      B.hip = W(J.hip, 0); B.sho = W(J.sho, 0); B.head = W(J.head, 0);
+      B.A = v3.norm(v3.sub(B.sho, B.hip)); B.F = [1, 0, 0]; B.face = B.F; B.top = v3.norm(v3.sub(B.head, B.sho));
+      const fx = w3.fwd || 0, toe = (a) => v3.add(a, v3.mul(v3.norm(v3.add(v3.mul(B.F, 9), v3.mul(B.A, -2.5))), 9.3));
+      B.R = { sho: W(J.sho1, 0), elb: W(J.elb, fx), hand: W(J.hand, fx), hip: W(J.hip1, 0), knee: W(J.knee, 1), ank: W(J.ank, 0) }; B.R.toe = toe(B.R.ank);
+      B.Lf = { sho: W(J.sho2, 0), elb: W(J.elb2, fx), hand: W(J.hand2, fx), hip: W(J.hip2, 0), knee: W(J.knee2, 1), ank: W(J.ank2, 0) }; B.Lf.toe = toe(B.Lf.ank);
+    } else {                                         // top view: the sketch gives arms (or thighs); the rest is sitting or standing upright
+      B.hip = W(J.hip, 0); B.A = [0, 1, 0]; B.F = [1, 0, 0]; B.sho = v3.add(B.hip, [0, 40, 0]); B.head = v3.add(B.hip, [1, 52, 0]); B.face = B.F; B.top = B.A;
+      const ay = 40 + (w3.ay || 0);
+      const side = (s, sho2d, elb2d, hand2d, hip2d, knee2d) => {
+        const S = { sho: W(sho2d, 40) };
+        if (!legTop) { S.elb = W(elb2d, ay); S.hand = W(hand2d, ay); }
+        else { S.elb = v3.add(S.sho, [-2, -22, 0]); S.hand = v3.add(S.elb, [15.4, -12.8, 0]); }
+        if (legTop) { S.hip = W(hip2d, 0); S.knee = W(knee2d, 0); }
+        else { const z = W(hip2d, 0)[2]; S.hip = v3.add(B.hip, [0, 0, z - B.hip[2]]); S.knee = sit ? v3.add(S.hip, [31, -2, Math.sign(z - B.hip[2]) * 4]) : v3.add(S.hip, [1, -32, Math.sign(z - B.hip[2]) * 1]); }
+        S.ank = v3.add(S.knee, sit ? [2, -30, 0] : [0, -30, 0]); S.toe = v3.add(S.ank, [9, -2.5, 0]);
+        return S;
+      };
+      B.R = side(1, J.sho1, J.elb, J.hand, J.hip1, J.knee); B.Lf = side(-1, J.sho2, J.elb2, J.hand2, J.hip2, J.knee2);
+    }
+    return B;
+  };
+  const jw = (nm, B) => ({ sho: B.sho, hip: B.hip, head: B.head, sho1: B.R.sho, elb: B.R.elb, hand: B.R.hand, hip1: B.R.hip, knee: B.R.knee, ank: B.R.ank, toe: B.R.toe, knee2: B.Lf.knee, hand2: B.Lf.hand, ank2: B.Lf.ank }[nm]);
+  const refDir = (nm) => ({ up: [0, 1, 0], down: [0, -1, 0], fwd: fwd, back: v3.mul(fwd, -1) }[nm]);
+  // static scenery
+  const boxes = [];
+  const slab = (a3, b3, w, zh, depthAxis) => { const d = v3.norm(v3.sub(b3, a3)), n = v3.norm(v3.cross(depthAxis, d)); return { c: v3.mid(a3, b3), ax: [d, n, depthAxis], h: [v3.len(v3.sub(b3, a3)) / 2 + w / 2, w / 2, zh] }; };
+  const depthAxis = view === 'side' ? [0, 0, 1] : [1, 0, 0];
+  for (const q of spec.eq || []) {
+    if (q.k === 'rect') {
+      const c2 = [q.x + q.w / 2, q.y + q.h / 2];
+      if (view === 'side') boxes.push({ c: W(c2, q.zc || 0), h: [q.w / 2, q.h / 2, q.z3 || (q.w <= 9 && q.h >= 40 ? 4.5 : 11)] });
+      else if (view === 'front') boxes.push({ c: W(c2, q.xc || 0), h: [q.d3 || 4.5, q.h / 2, q.w / 2] });
+      else if (legTop) boxes.push({ c: W(c2, -10), h: [q.h / 2, 2.5, q.w / 2] });
+      else boxes.push({ c: W(c2, 32), h: [q.h / 2, 13, q.w / 2] });
+    } else if (q.k === 'line' && Array.isArray(q.a) && Array.isArray(q.b) && q.z3 !== 'zbar' && view !== 'top') {
+      boxes.push(slab(W(q.a, 0), W(q.b, 0), q.w || 5, q.z3 || ((q.w || 5) >= 6 ? 11 : 3.5), depthAxis));
+    }
+  }
+  const draw = (P, u) => {
+    const B = body(u), J = B.J;
+    if (floorY != null) P.floor(floorY, M.t, 50);
+    for (const b of boxes) P.box(b);
+    sk3Body(P, B, mus, u);
+    const p2 = (v) => {                              // a 2D point of the sketch (joint, fixed point, or joint-relative)
+      if (typeof v === 'string') return J[v];
+      if (Array.isArray(v)) return v;
+      const a = J[v.j], b = J[v.to], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+      return [a[0] + dx * v.f + (dy / l) * (v.d || 0), a[1] + dy * v.f - (dx / l) * (v.d || 0)];
+    };
+    const handOf = (at) => (at === 'hand2' ? B.Lf.hand : B.R.hand);
+    const bothHands = (at) => (bilateral && at === 'hand' && !(spec.eq || []).some((x) => x.at === 'hand2' || x.b === 'hand2') ? [B.R.hand, B.Lf.hand] : [handOf(at)]);
+    let barDone = false;
+    const handBar = () => { if (barDone) return; barDone = true; P.part(v3.mid(B.R.hand, B.Lf.hand), () => P.cap(B.R.hand, B.Lf.hand, 1.2, 1.2, 'sk3-steel')); };
+    const lift = (q2, ref3, h) => (view === 'side' ? W(q2, ref3[2]) : view === 'front' ? W(q2, ref3[0]) : W(q2, h != null ? h : ref3[1]));
+    for (const q of spec.eq || []) {
+      if (q.k === 'cable') {
+        const tgt = q.b;
+        let end;
+        if ((tgt === 'hand' || tgt === 'hand2') && bothHands(tgt).length === 2) { handBar(); end = v3.mid(B.R.hand, B.Lf.hand); }
+        else end = tgt === 'hand' || tgt === 'hand2' ? handOf(tgt) : jw(tgt, B) || W(p2(tgt), 0);
+        const pul = Array.isArray(q.a) ? lift(q.a, end, view === 'top' ? end[1] : null) : jw(q.a, B);
+        P.part(v3.mid(pul, end), () => { P.cap(pul, end, 0.6, 0.6, 'sk3-cable'); if (Array.isArray(q.a)) P.ball(pul, 2.2, 'sk-pulley'); });
+      } else if (q.k === 'lever') {
+        if (q.z3 === 'mid') { const hm = v3.mid(B.R.hand, B.Lf.hand), pv = lift(q.a, [hm[0], hm[1], 0]); handBar(); P.part(v3.mid(pv, hm), () => P.cap(pv, hm, 1.8, 1.8, 'sk3-steel')); }
+        else if (Array.isArray(q.a)) for (const h of bothHands(q.b)) { const pv = lift(q.a, h); P.part(v3.mid(pv, h), () => P.cap(pv, h, 1.5, 1.5, 'sk3-handle')); }
+        else { const a3 = W(p2(q.a), 15), b3 = W(p2(q.b), 15); P.part(v3.mid(a3, b3), () => P.cap(a3, b3, 1.5, 1.5, 'sk3-handle')); }
+      } else if (q.k === 'plate' && (q.at === 'hand' || q.at === 'hand2')) {
+        const r = Math.max(6, (q.r || 9) * 1.45);
+        if (q.z3 === 'chest') { const C = v3.add(v3.mid(B.R.hand, B.Lf.hand), v3.mul(B.F, 1)); P.part(v3.add(C, v3.mul(P.c, 15)), () => P.disc(C, B.F, (q.r || 7) * 1.3, 2.5)); }
+        else if (q.z3 === 'onlever') { const hm = v3.mid(B.R.hand, B.Lf.hand), pv = lift(q.from, [hm[0], hm[1], 0]), d = v3.norm(v3.sub(hm, pv)), C = v3.add(hm, v3.mul(d, 5)); P.part(C, () => P.disc(C, d, r, 3.5)); }
+        else if (!bilateral) { const h = handOf(q.at); P.part(h, () => P.disc(h, v3.norm(v3.cross(B.A, B.F)), r, 3)); }
+        else sk3Barbell(P, B.Lf.hand, B.R.hand, r);
+      } else if (q.k === 'db' && (q.z3 === 'goblet' || q.z3 === 'mid')) {
+        sk3Dumbbell(P, v3.mid(B.R.hand, B.Lf.hand), q.z3 === 'goblet' ? [0, 1, 0] : v3.norm(v3.cross(B.A, B.F)), q.r || 5.5, q.z3 === 'goblet' ? 12 : 0.1);
+      } else if (q.k === 'db') {
+        for (const h of bothHands(q.at)) sk3Dumbbell(P, h, v3.norm(v3.cross(B.A, B.F)), q.r || 5);
+      } else if (q.k === 'dot' && q.c === 'pad') {
+        const pp = p2(q.at), r = q.r || 4;
+        if (view === 'side') { const a3 = W(pp, -13), b3 = W(pp, 13); P.part(v3.mid(a3, b3), () => P.cap(a3, b3, r, r, 'sk3-pad')); }
+        else if (view === 'top') { const a3 = W(pp, -6), b3 = W(pp, 6); P.part(v3.mid(a3, b3), () => P.cap(a3, b3, r, r, 'sk3-pad')); }
+      } else if (q.k === 'dot') {
+        for (const h of bothHands(q.at)) P.part(h, () => P.ball(h, 1.9, 'sk3-handle'));
+      } else if (q.k === 'line' && q.a === 'hand' && q.b === 'hand2') {
+        sk3Barbell(P, B.Lf.hand, B.R.hand, 6);
+      } else if (q.k === 'line' && q.z3 === 'zbar') {
+        const a3 = W([J.hand[0], q.a[1]], -40), b3 = W([J.hand[0], q.a[1]], 40);
+        P.part(v3.mid(a3, b3), () => P.cap(a3, b3, 1.6, 1.6, 'sk3-steel'));
+      } else if (q.k === 'off' || (q.k === 'line' && !(Array.isArray(q.a) && Array.isArray(q.b)))) {
+        let a2 = p2(q.a), b2 = p2(q.b);
+        if (q.k === 'off') {
+          const dx = b2[0] - a2[0], dy = b2[1] - a2[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, nx = uy * q.d, ny = -ux * q.d, e = q.e || 0;
+          a2 = [a2[0] - ux * e + nx, a2[1] - uy * e + ny]; b2 = [b2[0] + ux * e + nx, b2[1] + uy * e + ny];
+        }
+        const sb = slab(W(a2, 0), W(b2, 0), q.w || 5, q.z3 || 13, depthAxis);
+        P.part(sb.c, () => P.box(sb));
+      }
+    }
+    P.flush();
+    for (const tr of traces) P.trace(tr);
+    (inf.ang || []).slice(0, 2).forEach((g, i) => {
+      const V = jw(g[0], B), da = refDir(g[1]) || v3.norm(v3.sub(jw(g[1], B), V)), db = refDir(g[2]) || v3.norm(v3.sub(jw(g[2], B), V));
+      const deg = Math.acos(Math.max(-1, Math.min(1, v3.dot(da, db)))) / D2R;
+      for (const [nm, d] of [[g[1], da], [g[2], db]]) if (refDir(nm)) P.ref(V, d, 16, SK_ANG_COL[i], 1);
+      P.arc(V, da, db, 9, SK_ANG_COL[i], 1, Math.round(deg) + '°');
+    });
+  };
+  // traces, framing
+  const pts = [];
+  for (const k of [0, 0.5, 1]) { const B = body(k); for (const S of [B.R, B.Lf]) for (const j of Object.values(S)) pts.push(j); pts.push(B.head, B.hip); }
+  for (const b of boxes) pts.push(v3.add(b.c, [0, b.h[1], 0]), v3.sub(b.c, [0, b.h[1], 0]));
+  const lo = [0, 1, 2].map((i) => Math.min(...pts.map((p) => p[i]))), hi = [0, 1, 2].map((i) => Math.max(...pts.map((p) => p[i])));
+  const t = [0, 1, 2].map((i) => (lo[i] + hi[i]) / 2), R = Math.max(...pts.map((p) => v3.len(v3.sub(p, t)))) + 9;
+  const traces = (inf.tr || []).map((j) => { const out = []; for (let i = 0; i <= 16; i++) out.push(jw(j, body(i / 16))); return out.filter(Boolean); }).filter((x) => x.length);
+  const bodies = [body(0), body(1)], diag = view === 'side' ? [35, -35, 145, -145] : [45, -45, 135, -135];
+  const best = sk3BestTurn(bodies, mus, diag, view === 'top' ? 28 : 18);
+  const views = view === 'side' ? [['3/4', 35, 20], ['Side', 0, 3], ['Front', 90 * face, 6], ['Top', 0, 86]]
+    : view === 'front' ? [['3/4', 45, 14], ['Front', 90, 4], ['Side', 0, 3], ['Top', -90, 86]]
+    : [['3/4', 40, 28], ['Top', -90, 86], ['Front', 90, 6], ['Side', 0, 3]];
+  views[0] = ['3/4', best, views[0][2]];
+  const M = { kind: 'lift', name, views, t, vb: [-R, -R * 0.92, 2 * R, 1.84 * R].map((x) => Math.round(x * 10) / 10), like: r.like && !r.same ? r.like : null, draw };
+  return M;
+}
+const SK3_MODELS = new Map();
+function sk3Model(name) {
+  if (SK3_MODELS.has(name)) return SK3_MODELS.get(name);
+  let m = null;
+  if (hasOwn(SK3, name) || hasOwn(SK3_ALIAS, name)) m = sk3PressModel(name);
+  else { const r = skResolve(name); if (r) m = sk3LiftModel(name, r); }
+  SK3_MODELS.set(name, m);
+  return m;
+}
 function sketch3dHtml(name) {
-  const sp = hasOwn(SK3, name) ? SK3[name] : null;
-  if (!sp) return '';
+  const m = sk3Model(name);
+  if (!m) return '';
   const btn = (attr, i, on, label) => `<button type="button" ${attr}="${i}" aria-pressed="${on}"${on ? ' class="on"' : ''}>${esc(label)}</button>`;
-  const views = sp.views.map((v, i) => btn('data-v', i, i === 0, v[0])).join('');
-  const grips = sp.kind === 'chest' ? `<div class="sk3-ctl" role="group" aria-label="Grip width">${SK3_GRIPS.map((g, i) => btn('data-g', i, i === 1, g[0] + ' grip')).join('')}</div>` : '';
-  const lab = sp.kind === 'chest' ? 'Elbow flare' : 'Elbows forward';
-  const cap = sp.kind === 'chest'
-    ? 'Drag sideways to turn it. At the bottom the forearms stand straight under the bar; a wider grip flares the elbows more.'
-    : 'Drag sideways to turn it. Forearms straight under the weights, elbows a little in front of your body.';
-  return `<figure class="anim sk-fig sk3-fig"><span class="sk-phase" aria-hidden="true"></span><svg class="sk3" viewBox="${sp.vb.join(' ')}" role="img" aria-label="${esc(name)} in 3D" data-sk3="${esc(name)}"><g class="sk-dyn"></g><g class="sk3-top"></g></svg>
-    <div class="sk3-ctl" role="group" aria-label="View">${views}</div>${grips}
-    <div class="sk-legend"><span class="sk-key ang" style="--c:${SK_ANG_COL[0]}"><i></i>${lab} at the bottom <b class="sk3-a0">–</b></span><span class="sk-key ang" style="--c:${SK_ANG_COL[1]}"><i></i>Forearm lean <b class="sk3-a1">–</b></span></div>
-    <figcaption>3D view, average build. ${cap}</figcaption></figure>`;
+  const views = m.views.map((v, i) => btn('data-v', i, i === 0, v[0])).join('');
+  const grips = m.grips ? `<div class="sk3-ctl" role="group" aria-label="Grip width">${SK3_GRIPS.map((g, i) => btn('data-g', i, i === 1, g[0] + ' grip')).join('')}</div>` : '';
+  const legend = m.kind === 'press' ? `<div class="sk-legend"><span class="sk-key ang" style="--c:${SK_ANG_COL[0]}"><i></i>${m.overhead ? 'Elbows forward' : 'Elbow flare'} at the bottom <b class="sk3-a0">–</b></span><span class="sk-key ang" style="--c:${SK_ANG_COL[1]}"><i></i>Forearm lean <b class="sk3-a1">–</b></span></div>` : '';
+  const cap = m.kind === 'press'
+    ? (m.overhead ? 'Forearms straight under the weights, elbows a little in front of your body.' : 'At the bottom the forearms stand straight under the bar; a wider grip flares the elbows more.')
+    : (m.like ? `Shown with the closest movement (${esc(m.like)}).` : 'Same movement as the sketch above.');
+  return `<figure class="anim sk-fig sk3-fig"><span class="sk-phase" aria-hidden="true"></span><svg class="sk3" viewBox="${m.vb.join(' ')}" role="img" aria-label="${esc(name)} in 3D" data-sk3="${esc(name)}"><g class="sk-dyn"></g><g class="sk3-top"></g></svg>
+    <div class="sk3-ctl" role="group" aria-label="View">${views}</div>${grips}${legend}
+    <figcaption>3D view: drag sideways to turn it. ${cap}</figcaption></figure>`;
 }
 function mountSketches3D(root) {
-  const NS = 'http://www.w3.org/2000/svg';
   for (const svg of root.querySelectorAll('svg.sk3[data-sk3]')) {
-    const name = svg.getAttribute('data-sk3'), sp = hasOwn(SK3, name) ? SK3[name] : null;
-    if (!sp) continue;
-    const fig = svg.parentNode, dyn = svg.querySelector('.sk-dyn'), top = svg.querySelector('.sk3-top');
+    const m = sk3Model(svg.getAttribute('data-sk3'));
+    if (!m) continue;
+    const fig = svg.parentNode, P = sk3Painter(svg, m.vb);
     const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const px = sp.vb[2] / 330;                         // one screen pixel in sketch units (about)
-    const Z = [0, 0, 1], A = sp.A, F = sp.F, P = sp.P;
-    const tp = (a, f, l) => v3.add(sp.hip, v3.add(v3.mul(A, a), v3.add(v3.mul(F, f), v3.mul(Z, l))));
-    const td = (a, f, l) => v3.add(v3.mul(A, a), v3.add(v3.mul(F, f), v3.mul(Z, l)));
-    const cam = { yaw: sp.views[0][1], pitch: sp.views[0][2] };
-    let tween = null, grip = 1, press = sk3Press(sp, grip), u = 0;
-    const lastPost = { 1: null, '-1': null };
-    const pools = [[dyn, [], 0], [top, [], 0]];
-    const pathEl = (layer, d, cls, attrs) => {
-      const pl = pools[layer];
-      let e = pl[1][pl[2]];
-      if (!e) { e = document.createElementNS(NS, layer === 1 && cls === 'sk-num' ? 'text' : 'path'); pl[0].appendChild(e); pl[1].push(e); }
-      pl[2]++;
-      if (cls === 'sk-num') e.textContent = d; else e.setAttribute('d', d);
-      if (e.getAttribute('class') !== cls) e.setAttribute('class', cls);
-      for (const k in attrs) e.setAttribute(k, typeof attrs[k] === 'number' ? attrs[k].toFixed(2) : attrs[k]);
-      return e;
-    };
-    const circ = (c, r) => `M${skF(c[0] - r)} ${skF(c[1])}A${skF(r)} ${skF(r)} 0 1 0 ${skF(c[0] + r)} ${skF(c[1])}A${skF(r)} ${skF(r)} 0 1 0 ${skF(c[0] - r)} ${skF(c[1])}Z`;
-    const poly = (pts) => 'M' + pts.map(skPt).join('L') + 'Z';
-    const hull = (pts) => {                            // convex hull (monotone chain)
-      pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-      const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-      const lo = [], hi = [];
-      for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
-      for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (hi.length >= 2 && cr(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
-      return lo.slice(0, -1).concat(hi.slice(0, -1));
-    };
-    const draw = () => {
-      pools[0][2] = 0; pools[1][2] = 0;
-      const yw = cam.yaw * D2R, pt = cam.pitch * D2R;
-      const c = [Math.sin(yw) * Math.cos(pt), Math.sin(pt), Math.cos(yw) * Math.cos(pt)];   // toward the camera
-      const rt = [Math.cos(yw), 0, -Math.sin(yw)], up = [-Math.sin(yw) * Math.sin(pt), Math.cos(pt), -Math.cos(yw) * Math.sin(pt)];
-      const pr = (p) => { const d = v3.sub(p, sp.t); return [v3.dot(d, rt), -v3.dot(d, up)]; };
-      const dep = (p) => v3.dot(v3.sub(p, sp.t), c);
-      const tone = (p) => {                            // nearer = lighter
-        const k = Math.max(0, Math.min(1, (dep(p) + 45) / 90));
-        return `rgb(${Math.round(120 + 81 * k)},${Math.round(130 + 80 * k)},${Math.round(143 + 77 * k)})`;
-      };
-      const cap = (a, b, ra, rb, fill, cls) => {
-        const A2 = pr(a), B2 = pr(b);
-        const d = Math.hypot(B2[0] - A2[0], B2[1] - A2[1]) < 0.4 ? circ(A2, Math.max(ra, rb)) : skCapsule(A2, B2, ra, rb);
-        pathEl(0, d, cls || 'sk3-b', fill ? { fill } : {});
-      };
-      const ring = (C, e1, e2, r, n) => { const out = []; for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2; out.push(pr(v3.add(C, v3.add(v3.mul(e1, Math.cos(t) * r), v3.mul(e2, Math.sin(t) * r))))); } return out; };
-      const muscle = (C, u1, u2, N, lvl) => {          // a flat oval on the body, shown when it faces the camera
-        const f = v3.dot(N, c);
-        if (f < 0.05) return;
-        const pts = [];
-        for (let i = 0; i < 20; i++) { const t = (i / 20) * Math.PI * 2; pts.push(pr(v3.add(C, v3.add(v3.mul(u1, Math.cos(t)), v3.mul(u2, Math.sin(t)))))); }
-        const op = (lvl === 'p' ? 0.7 + 0.3 * u : 0.9) * Math.min(1, f * 2.5);
-        pathEl(0, poly(pts), lvl === 'p' ? 'sk-mp' : 'sk-ms', { opacity: op });
-      };
-      const disc = (C, r, th) => {                     // weight plate: cylinder along Z, see-through so the arm stays visible
-        const f1 = v3.add(C, [0, 0, th / 2]), f2 = v3.sub(C, [0, 0, th / 2]);
-        pathEl(0, poly(hull(ring(f1, [1, 0, 0], [0, 1, 0], r, 28).concat(ring(f2, [1, 0, 0], [0, 1, 0], r, 28)))), 'sk3-plate-side', { opacity: 0.8 });
-        const nf = dep(f1) > dep(f2) ? f1 : f2;
-        if (Math.abs(c[2]) > 0.08) pathEl(0, poly(ring(nf, [1, 0, 0], [0, 1, 0], r, 28)), 'sk-load', { opacity: 0.8 });
-        pathEl(0, circ(pr(nf), Math.min(2.2, r * 0.4)), 'sk-hole');
-      };
-      const parts = [];
-      const part = (p, fn) => parts.push([dep(p), fn]);
-      // background: floor shade and the bench / machine
-      if (sp.floor != null) pathEl(0, poly(ring([sp.t[0], sp.floor, 0], [1, 0, 0], [0, 0, 1], 50, 32)), 'sk3-floor');
-      const boxes = (sp.boxes || []).map((b) => {
-        const ax = b.ax || [[1, 0, 0], [0, 1, 0], [0, 0, 1]], faces = [];
-        for (let i = 0; i < 3; i++) for (const s of [1, -1]) {
-          const n = v3.mul(ax[i], s);
-          const f = v3.dot(n, c);
-          if (f <= 0.01) continue;
-          const j = (i + 1) % 3, k = (i + 2) % 3, C = v3.add(b.c, v3.mul(n, b.h[i]));
-          const q = (sj, sk) => pr(v3.add(C, v3.add(v3.mul(ax[j], sj * b.h[j]), v3.mul(ax[k], sk * b.h[k]))));
-          const lit = 0.35 + 0.65 * Math.max(0, v3.dot(n, [0.27, 0.9, 0.34]));
-          faces.push([poly([q(1, 1), q(-1, 1), q(-1, -1), q(1, -1)]), `rgb(${Math.round(26 + 30 * lit)},${Math.round(32 + 36 * lit)},${Math.round(40 + 42 * lit)})`]);
-        }
-        return [dep(b.c), faces];
-      }).sort((a, b) => a[0] - b[0]);
-      for (const [, faces] of boxes) for (const [d, fill] of faces) pathEl(0, d, 'sk3-box', { fill });
-      // the figure
-      const arm1 = press(u);
-      const center = tp(20, 1, 0);
-      part(center, () => {
-        const pts = [];
-        for (const [a, f, l, r] of SK3_TORSO) for (const s of l ? [1, -1] : [1]) {
-          const C = pr(tp(a, f, l * s));
-          for (let i = 0; i < 18; i++) { const t = (i / 18) * Math.PI * 2; pts.push([C[0] + Math.cos(t) * r, C[1] + Math.sin(t) * r]); }
-        }
-        pathEl(0, poly(hull(pts)), 'sk3-b', { fill: tone(center) });
-        if (sp.kind === 'chest') for (const s of [1, -1]) muscle(tp(32, 10.4, 6.5 * s), v3.mul(v3.norm(td(0.35, 0, 0.9 * s)), 5.6), v3.mul(v3.norm(td(0.9, 0, -0.35 * s)), 3.9), v3.norm(td(0, 1, 0.25 * s)), 'p');
-      });
-      const headC = tp(52, sp.hf, 0);
-      part(headC, () => {
-        cap(tp(42, 0, 0), headC, 3.1, 2.9, tone(headC));
-        const hc = pr(headC), fd = v3.dot(F, c), fo = [v3.dot(F, rt), -v3.dot(F, up)], tpv = [v3.dot(A, rt), -v3.dot(A, up)];
-        pathEl(0, circ(hc, 7), 'sk-hair');
-        if (fd > -0.25) pathEl(0, circ([hc[0] + fo[0] * 2 - tpv[0] * 0.8, hc[1] + fo[1] * 2 - tpv[1] * 0.8], 5.3), 'sk3-face', { fill: tone(headC) });
-        if (fd > 0.25) for (const s of [1, -1]) pathEl(0, circ(pr(v3.add(headC, td(1.2, 6.3, 2.5 * s))), 0.95), 'sk-eye');
-      });
-      for (const s of [1, -1]) {
-        const m = (p) => (s > 0 ? p : v3.mz(p));
-        const hipJ = tp(0, 0, 8 * s), knee = v3.add(sp.hip, m(sp.leg.knee)), ank = v3.add(sp.hip, m(sp.leg.ank)), toe = v3.add(sp.hip, m(sp.leg.toe));
-        part(v3.mul(v3.add(hipJ, knee), 0.5), () => cap(hipJ, knee, 6.4, 4.1, tone(v3.mul(v3.add(hipJ, knee), 0.5))));
-        part(v3.mul(v3.add(knee, ank), 0.5), () => cap(knee, ank, 4.1, 2.4, tone(v3.mul(v3.add(knee, ank), 0.5))));
-        part(v3.mul(v3.add(ank, toe), 0.5), () => cap(ank, toe, 2.6, 2.1, tone(toe)));
-        const S = m(arm1.S), E = m(arm1.E), H = m(arm1.H);
-        const ua = v3.mul(v3.add(S, E), 0.5), fa = v3.mul(v3.add(E, H), 0.5);
-        part(ua, () => {
-          cap(S, E, 4.4, 3.2, tone(ua));
-          const d = v3.norm(v3.sub(E, S)), g = v3.norm(v3.sub(H, E));
-          let post = v3.mul(v3.perp(g, d), -1);          // back of the arm = away from the forearm fold
-          if (v3.len(post) < 0.2) post = lastPost[s] || v3.mul(v3.norm(v3.perp(F, d)), -1); else post = v3.norm(post);
-          lastPost[s] = post;
-          const w = v3.norm([d[1] * post[2] - d[2] * post[1], d[2] * post[0] - d[0] * post[2], d[0] * post[1] - d[1] * post[0]]);
-          muscle(v3.add(v3.add(S, v3.mul(d, 11)), v3.mul(post, 2.7)), v3.mul(d, 7.5), v3.mul(w, 2.3), post, 's');
-          const ant = v3.norm(v3.perp(F, d));
-          muscle(v3.add(v3.add(S, v3.mul(d, 3)), v3.mul(ant, 3)), v3.mul(d, 4.6), v3.mul(v3.norm([d[1] * ant[2] - d[2] * ant[1], d[2] * ant[0] - d[0] * ant[2], d[0] * ant[1] - d[1] * ant[0]]), 3), ant, sp.kind === 'chest' ? 's' : 'p');
-          if (sp.kind !== 'chest') { const out = v3.norm(v3.perp([0, 0, s], d)); muscle(v3.add(v3.add(S, v3.mul(d, 3)), v3.mul(out, 3.2)), v3.mul(d, 4.6), v3.mul(ant, 3), out, 'p'); }
-        });
-        part(fa, () => cap(E, H, 3.3, 2.4, tone(fa)));
-        part(H, () => pathEl(0, circ(pr(H), 2.7), 'sk3-b', { fill: tone(H) }));
-        // what's in the hand
-        if (sp.gear === 'dumbbells') {
-          part(v3.add(H, [0, 0, 0.1 * s]), () => {
-            cap(v3.add(H, [0, 0, -5]), v3.add(H, [0, 0, 5]), 1.2, 1.2, null, 'sk3-steel');
-            for (const e of [-6, 6]) disc(v3.add(H, [0, 0, e]), 4.8, 2.5);
-          });
-        } else if (sp.gear === 'handles') {
-          part(v3.add(H, v3.mul(F, 0.5)), () => cap(v3.sub(H, v3.mul(A, 3.6)), v3.add(H, v3.mul(A, 3.6)), 1.5, 1.5, null, 'sk3-handle'));
-        } else {
-          const outer = v3.add(H, [0, 0, (52 - Math.abs(H[2])) * s]);
-          part(v3.mul(v3.add(H, outer), 0.5), () => cap(H, outer, 1.1, 1.1, null, 'sk3-steel'));
-          const pc = [H[0], H[1], 45 * s];
-          part(pc, () => disc(pc, 13, 3.5));
-        }
-      }
-      if (sp.gear === 'barbell') { const H = arm1.H, a = [H[0], H[1], -Math.abs(H[2])], b = [H[0], H[1], Math.abs(H[2])]; part([H[0], H[1], 0], () => cap(a, b, 1.1, 1.1, null, 'sk3-steel')); }
-      parts.sort((a, b) => a[0] - b[0]);
-      for (const [, fn] of parts) fn();
-      // on top: bar path, flare angle at the right shoulder, numbers
-      const trace = [];
-      for (let i = 0; i <= 16; i++) trace.push(pr(press(i / 16).H));
-      pathEl(1, 'M' + trace.map(skPt).join('L'), 'sk-trace', { 'stroke-width': 1.4 * px, 'stroke-dasharray': `${skF(2.5 * px)} ${skF(3.5 * px)}` });
-      const g = sk3Angles(sp, arm1), R = 11;
-      const vis = Math.max(0, Math.min(1, (0.6 - u) / 0.25));   // flare only means something near the bottom
-      for (const v of [g.ref, g.ad]) pathEl(1, 'M' + skPt(pr(arm1.S)) + 'L' + skPt(pr(v3.add(arm1.S, v3.mul(v, R + 7)))), 'sk-refl', { stroke: SK_ANG_COL[0], 'stroke-width': 1.2 * px, 'stroke-dasharray': `${skF(2.5 * px)} ${skF(2.5 * px)}`, opacity: vis });
-      const arc = [];
-      for (let i = 0; i <= 12; i++) { const t = i / 12; arc.push(pr(v3.add(arm1.S, v3.mul(v3.norm(v3.add(v3.mul(g.ref, 1 - t), v3.mul(g.ad, t))), R)))); }
-      pathEl(1, 'M' + arc.map(skPt).join('L'), 'sk-arc', { stroke: SK_ANG_COL[0], 'stroke-width': 1.7 * px, opacity: vis });
-      const lp = pr(v3.add(arm1.S, v3.mul(v3.norm(v3.add(g.ref, g.ad)), R + 7)));
-      pathEl(1, Math.round(g.flare) + '°', 'sk-num', { x: lp[0], y: lp[1], fill: SK_ANG_COL[0], 'font-size': 12.5 * px, 'stroke-width': 3 * px, opacity: vis });
-    };
-    const readout = () => {                            // the numbers that matter are at the bottom of the rep
-      const g = sk3Angles(sp, press(0)), a0 = fig.querySelector('.sk3-a0'), a1 = fig.querySelector('.sk3-a1');
+    const cam = { yaw: m.views[0][1], pitch: m.views[0][2] };
+    let tween = null, u = 0;
+    const draw = () => { P.begin(cam, m.t); m.draw(P, u); P.end(); };
+    const readout = () => {
+      if (!m.readout) return;
+      const g = m.readout(), a0 = fig.querySelector('.sk3-a0'), a1 = fig.querySelector('.sk3-a1');
       if (a0) a0.textContent = Math.round(g.flare) + '°';
       if (a1) a1.textContent = Math.round(g.tilt) + '°';
     };
@@ -1637,7 +2024,7 @@ function mountSketches3D(root) {
     const views = Array.from(fig.querySelectorAll('[data-v]')), grips = Array.from(fig.querySelectorAll('[data-g]'));
     const mark = (list, i) => list.forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', String(j === i)); });
     const setView = (i, now) => {
-      const v = sp.views[i];
+      const v = m.views[i];
       let to = v[1];
       while (to - cam.yaw > 180) to -= 360;
       while (to - cam.yaw < -180) to += 360;
@@ -1645,7 +2032,7 @@ function mountSketches3D(root) {
       if (now || reduce) { cam.yaw = to; cam.pitch = v[2]; tween = null; draw(); }
       else tween = { y0: cam.yaw, p0: cam.pitch, y1: to, p1: v[2], t0: performance.now() };
     };
-    const setGrip = (i) => { grip = i; press = sk3Press(sp, grip); mark(grips, i); readout(); draw(); };
+    const setGrip = (i) => { if (!m.setGrip) return; m.setGrip(i); mark(grips, i); readout(); draw(); };
     views.forEach((b, i) => b.addEventListener('click', () => setView(i)));
     grips.forEach((b, i) => b.addEventListener('click', () => setGrip(i)));
     let drag = null;
@@ -1662,10 +2049,7 @@ function mountSketches3D(root) {
     svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end); svg.addEventListener('pointerleave', end);
     svg.__sk3 = { setView: (i) => setView(i, true), setGrip, at: (k) => { u = k; draw(); } };   // used by tests
     const phaseEl = fig.querySelector('.sk-phase');
-    if (reduce) {                                      // Reduce Motion: hold the bottom position (where flare matters); turning still works
-      u = 0; draw();
-      continue;
-    }
+    if (reduce) { u = m.kind === 'press' ? 0 : 1; draw(); continue; }   // Reduce Motion: hold one position; turning still works
     const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
     const t0 = performance.now();
     let lastPhase = '';
@@ -1679,7 +2063,7 @@ function mountSketches3D(root) {
       const t = (now - t0) % 3400;
       u = t < 1000 ? ease(t / 1000) : t < 1350 ? 1 : t < 2950 ? 1 - ease((t - 1350) / 1600) : 0;
       draw();
-      const ph = t < 1000 ? '↑ Press · 1 s' : t < 1350 ? 'Lockout' : t < 2950 ? '↓ Lower · 2 s' : 'Touch';
+      const ph = t < 1000 ? '↑ Lift · 1 s' : t < 1350 ? 'Squeeze' : t < 2950 ? '↓ Lower · 2 s' : 'Reset';
       if (phaseEl && ph !== lastPhase) { phaseEl.textContent = ph; lastPhase = ph; }
       requestAnimationFrame(frame);
     };
@@ -2693,7 +3077,7 @@ function exerciseSheet(slot) {
     <p class="eyebrow">${TYPE_LABEL[ex.type]} · ${n} × ${ex.reps[0]}–${ex.reps[1]}${ex.alt || variant ? ` · slot: ${esc(ex.name)}` : ''}</p>
     <h2>${esc(mv)}</h2>
     ${info ? `<p class="muscles">Works: ${esc(info.m)}</p>` : ''}
-    ${info && info.anim ? neckAnim(info.anim) : hasOwn(SKETCHES, mv) ? sketchHtml(mv) : hasOwn(SKETCH_LIKE, mv) ? sketchHtml(SKETCH_LIKE[mv], SKETCH_LIKE[mv]) : ''}
+    ${info && info.anim ? neckAnim(info.anim) : sketchHtml(mv)}
     ${sketch3dHtml(mv)}
     ${info
       ? `<h3>How to do it</h3><ol class="howto">${info.how.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>
