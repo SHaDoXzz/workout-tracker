@@ -605,7 +605,7 @@ const PROGRAM = {
 };
 /* ======================= end of PROGRAM ======================= */
 
-const APP_VERSION = '1.6';   // shown in Settings. Bump VERSION in sw.js too on every release.
+const APP_VERSION = '1.7';   // shown in Settings. Bump VERSION in sw.js too on every release.
 
 /* =====================================================================
    EXERCISE GUIDES: tap an exercise name in the app to see these.
@@ -2229,8 +2229,85 @@ function save() {
   } catch (e) {
     if (storageOK) { storageOK = false; toast('Saving failed. Export a backup in Settings.'); if (ui.tab === 'train') renderTrain(); }
   }
+  zenoSoon();
 }
 let state = loadState();
+
+/* ---------------- Zeno: a copy of the data for his assistant ----------------
+   Once he enters his Zeno key in Settings, the data is sent to his Zeno server a few seconds after
+   each change and when the app opens, so Zeno can see his training and keeps a backup. The key is
+   stored apart from the training data (never in a backup file) and is good only for this. Offline,
+   it waits and sends on the next change or launch. The server's address is typed in once too, so it
+   isn't in this public code. */
+const ZENO_STORE = `${STORE_KEY}.zeno`;
+const ZENO_NONE = { url: '', key: '', sentAt: null, error: '', pending: false };
+function zenoLoad() {
+  try {
+    const z = JSON.parse(localStorage.getItem(ZENO_STORE) || 'null');
+    if (z && typeof z.key === 'string' && typeof z.url === 'string' && /^https:\/\//.test(z.url)) {
+      return { url: z.url, key: z.key, sentAt: typeof z.sentAt === 'string' ? z.sentAt : null, error: typeof z.error === 'string' ? z.error : '', pending: z.pending === true };
+    }
+  } catch (e) { /* ignore */ }
+  return { ...ZENO_NONE };
+}
+/* "1.2.3.4" or "https://zeno.example.com/" → the sync address (https only). Null if it isn't one. */
+function zenoUrl(typed) {
+  const host = String(typed || '').trim().toLowerCase().replace(/^https:\/\//, '').replace(/\/.*$/, '');
+  return /^[a-z0-9.-]{3,100}(:\d{2,5})?$/.test(host) && /[a-z0-9]$/.test(host.replace(/:\d+$/, '')) ? `https://${host}/workouts/sync` : null;
+}
+let zeno = zenoLoad();
+let zenoTimer = null, zenoBusy = false, zenoAgain = false;
+function zenoKeep() { try { localStorage.setItem(ZENO_STORE, JSON.stringify(zeno)); } catch (e) { /* ignore */ } }
+function zenoSoon(ms = 4000) {
+  if (!zeno.key) return;
+  clearTimeout(zenoTimer);
+  zenoTimer = setTimeout(() => zenoSend(false), ms);
+}
+async function zenoSend(manual) {
+  if (!zeno.key) return false;
+  if (zenoBusy) { zenoAgain = true; return false; }
+  zenoBusy = true;
+  let ok = false;
+  try {
+    const program = {};
+    for (const d of Object.keys(PROGRAM)) program[d] = { name: PROGRAM[d].name, exercises: PROGRAM[d].exercises.map((e) => ({ id: e.id, name: e.name, sets: e.sets, reps: e.reps, type: e.type })) };
+    const res = await fetch(zeno.url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${zeno.key}` },
+      body: JSON.stringify({ state, program, deloadWeek: DELOAD_WEEK, weeks: TOTAL_WEEKS, app: APP_VERSION }),
+      cache: 'no-store'
+    });
+    ok = res.ok;
+    zeno.pending = false;
+    if (ok) { zeno.sentAt = new Date().toISOString(); zeno.error = ''; }
+    else zeno.error = res.status === 401 ? 'Zeno doesn’t accept this key.' : res.status === 429 ? 'Too many tries. Wait a few minutes.' : `Zeno answered ${res.status}.`;
+    if (manual) toast(ok ? 'Sent to Zeno' : zeno.error);
+  } catch (e) {
+    zeno.pending = true;                       // no connection (gym, plane): next change or launch
+    if (manual) toast('No connection. It sends later.');
+  } finally {
+    zenoKeep();
+    zenoBusy = false;
+    const line = $('#zenoStatus');
+    if (line) line.textContent = zenoStatus();
+    if (zenoAgain) { zenoAgain = false; zenoSoon(1000); }
+  }
+  return ok;
+}
+/* On launch: send if something waits, or if the last copy is over an hour old. */
+function zenoOnOpen() {
+  if (zeno.key && (zeno.pending || !zeno.sentAt || Date.now() - Date.parse(zeno.sentAt) > 3600e3)) zenoSoon(1500);
+}
+function zenoStatus() {
+  if (!zeno.key) return 'Not connected.';
+  if (zeno.error) return `Not sent: ${zeno.error}`;
+  const when = (() => {
+    if (!zeno.sentAt) return null;
+    const min = Math.round((Date.now() - Date.parse(zeno.sentAt)) / 60000);
+    return min < 1 ? 'just now' : min < 60 ? `${min} min ago` : min < 48 * 60 ? `${Math.round(min / 60)} h ago` : `${Math.round(min / 1440)} days ago`;
+  })();
+  return `Connected. ${when ? `Last sent ${when}.` : 'Not sent yet.'}${zeno.pending ? ' Waiting for a connection.' : ''}`;
+}
 
 const ui = { tab: 'train', week: 1, day: 'mon', active: {}, ciDate: todayISO(), pgMove: null, today: todayISO(), sheetSlot: null };
 
@@ -2849,11 +2926,23 @@ function renderSettings() {
       <p class="hint">Save the backup to Files or iCloud Drive. Importing a backup replaces everything in the app.</p>
     </section>
     <section class="card set-sec">
+      <h2>Zeno</h2>
+      <p class="backup-age${zeno.error ? ' warn' : ''}" id="zenoStatus"></p>
+      ${zeno.key ? `
+      <button type="button" class="btn primary block" data-act="zenoSend">Send to Zeno now</button>
+      <button type="button" class="btn block" data-act="zenoOff">Disconnect</button>` : `
+      <label class="field"><span>Zeno address</span><input type="text" id="zenoAddr" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="1.2.3.4"></label>
+      <label class="field"><span>Zeno key</span><input type="text" id="zenoKey" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="gym-…"></label>
+      <button type="button" class="btn primary block" data-act="zenoOn">Connect</button>`}
+      <p class="hint">Sends your sessions and check-ins to your Zeno a few seconds after each change, so Zeno sees your training and keeps a backup. The key works only for this.</p>
+    </section>
+    <section class="card set-sec">
       <h2>Reset</h2>
       <p class="hint">Deletes every session, check-in and setting on this phone.</p>
       <button type="button" class="btn danger block" data-act="reset">Reset all data</button>
     </section>
-    <p class="foot">App version ${APP_VERSION} · stored only on this device · ${(size / 1024).toFixed(1)} KB · data format v1</p>`;
+    <p class="foot">App version ${APP_VERSION} · ${zeno.key ? 'stored on this device, a copy with Zeno' : 'stored only on this device'} · ${(size / 1024).toFixed(1)} KB · data format v1</p>`;
+  $('#zenoStatus').textContent = zenoStatus();
 }
 
 /* ======================= actions ======================= */
@@ -3328,6 +3417,29 @@ document.addEventListener('click', async (ev) => {
     }
     case 'backup': doBackup(false); break;
     case 'backupDl': doBackup(true); break;
+    case 'zenoOn': {
+      const url = zenoUrl($('#zenoAddr').value);
+      if (!url) { flashNeed($('#zenoAddr'), 'Type the address from your PC screen'); break; }
+      const key = ($('#zenoKey').value || '').trim().toLowerCase().replace(/\s+/g, '-');
+      if (!/^[a-z0-9-]{24,120}$/.test(key)) { flashNeed($('#zenoKey'), 'Type the key from your PC screen'); break; }
+      zeno = { ...ZENO_NONE, url, key };
+      zenoKeep();
+      const ok = await zenoSend(true);
+      if (!ok) {                                  // wrong key or address, or offline: fix it and try again
+        const offline = zeno.pending;
+        zeno = { ...ZENO_NONE }; zenoKeep();
+        if (offline) toast('No connection. Connect again when you’re online.');
+      }
+      renderSettings();
+      if (!ok) { $('#zenoAddr').value = url.replace(/^https:\/\//, '').replace(/\/workouts\/sync$/, ''); $('#zenoKey').value = key; }
+      break;
+    }
+    case 'zenoSend': zenoSend(true); break;
+    case 'zenoOff':
+      if (!confirm('Stop sending your training to Zeno? The copy Zeno has stays there.')) break;
+      clearTimeout(zenoTimer);
+      zeno = { ...ZENO_NONE };
+      zenoKeep(); renderSettings(); toast('Disconnected from Zeno'); break;
     case 'import': $('#importFile').click(); break;
     case 'csv': {
       const res = await saveFile(`workout-sets-${todayISO()}.csv`, 'text/csv', buildCSV());
@@ -3457,6 +3569,7 @@ document.addEventListener('visibilitychange', () => {
   if (ui.today !== todayISO()) { ui.today = todayISO(); ui.ciDate = ui.today; goToday(); }
   if (timer.end) tickTimer();
   requestWake();
+  zenoOnOpen();
 });
 document.addEventListener('pointerdown', function firstTouch() { requestWake(); document.removeEventListener('pointerdown', firstTouch); });
 
@@ -3466,6 +3579,7 @@ document.addEventListener('pointerdown', function firstTouch() { requestWake(); 
   ui.week = t.week; ui.day = t.day;
   render();
   restoreTimer();
+  zenoOnOpen();
   try {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then((p) => { if (!p) return navigator.storage.persist(); }).catch(() => {});
   } catch (e) { /* ignore */ }
