@@ -207,6 +207,9 @@ p { margin: 0; }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 3px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
 .seg button { min-height: 44px; border: 0; border-radius: 9px; background: none; font-size: 14px; font-weight: 600; color: var(--muted); padding: 0 2px; }
 .seg button.on { background: var(--surface-3); color: var(--text); box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset; }
+.mode-seg { margin-bottom: 12px; }
+.mode-seg button { font-size: 15px; }
+.mode-seg button.on { background: var(--accent); color: var(--accent-ink); }
 .bf-extra { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--muted); }
 .mini-step { display: grid; grid-template-columns: 44px 64px 44px; gap: 6px; }
 .mini-step button { height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-3); font: 700 18px var(--font-num); padding: 0; }
@@ -605,7 +608,76 @@ const PROGRAM = {
 };
 /* ======================= end of PROGRAM ======================= */
 
-const APP_VERSION = '1.8';   // shown in Settings. Bump VERSION in sw.js too on every release.
+/* ======================= HOME VERSIONS =======================
+   The "Gym / Home" switch at the top of a workout day swaps that day's list for these.
+   Home gear: adjustable dumbbells up to 15 kg each, a flat bench that also tilts down
+   (preacher-curl pad, back-extension part), a pull-up tower with a dip station.
+   Same muscles as the gym day, about 45–60 minutes. max = the most weight possible at home
+   (per dumbbell, or held for bodyweight moves); past it the app asks for more reps instead. */
+const homeEx = (id, name, sets, reps, type, more) => Object.assign({ id, name, sets, reps, type, inc: 1, max: 15 }, more || {});
+const HOME_BW = { inc: 2.5 };   // bodyweight moves: weight = extra weight held, 0 = bodyweight
+const homeNeck = (d) => [
+  homeEx(d + '-h-neckflex', 'Neck Flexion', 2, [15, 25], 'neck'),
+  homeEx(d + '-h-neckext', 'Neck Extension', 2, [15, 25], 'neck'),
+  homeEx(d + '-h-necklat', 'Lateral Neck Flexion', 1, [15, 20], 'neck', { perSide: true })
+];
+const HOME = {
+  mon: { name: 'Upper A · Home', exercises: [
+    homeEx('mon-h-bench', 'Dumbbell Bench Press', 3, [10, 20], 'compound'),
+    homeEx('mon-h-pullup', 'Pull-Up', 3, [5, 12], 'compound', HOME_BW),
+    homeEx('mon-h-row', 'Dumbbell Row', 3, [10, 20], 'compound', { perSide: true }),
+    homeEx('mon-h-pushup', 'Feet-Elevated Push-Up', 2, [8, 25], 'compound', HOME_BW),
+    homeEx('mon-h-latraise', 'Dumbbell Lateral Raise', 3, [12, 25], 'isolation', { bf: true }),
+    homeEx('mon-h-reardelt', 'Bent-Over Dumbbell Rear Delt Raise', 2, [12, 25], 'isolation'),
+    homeEx('mon-h-shrug', 'Dumbbell Shrug', 3, [12, 25], 'isolation'),
+    homeEx('mon-h-skull', 'Skull Crusher', 2, [10, 20], 'isolation'),
+    homeEx('mon-h-preacher', 'Dumbbell Preacher Curl', 2, [8, 15], 'isolation', { bf: true, perSide: true }),
+    ...homeNeck('mon')
+  ]},
+  tue: { name: 'Lower A · Home', exercises: [
+    homeEx('tue-h-bss', 'Bulgarian Split Squat', 3, [8, 20], 'compound', { perSide: true }),
+    homeEx('tue-h-rdl', 'Dumbbell Romanian Deadlift', 3, [10, 20], 'compound'),
+    homeEx('tue-h-sissy', 'Sissy Squat', 2, [8, 20], 'isolation', HOME_BW),
+    homeEx('tue-h-nordic', 'Nordic Ham Curl', 3, [3, 8], 'isolation', HOME_BW),
+    homeEx('tue-h-calf', 'Single-Leg Calf Raise', 4, [10, 20], 'isolation', { bf: true, perSide: true }),
+    homeEx('tue-h-adductor', 'Sumo Goblet Squat', 2, [12, 25], 'compound'),
+    homeEx('tue-h-abs', 'Hanging Knee Raise', 3, [8, 15], 'isolation', HOME_BW),
+    homeEx('tue-h-latraise', 'Dumbbell Lateral Raise', 3, [12, 25], 'isolation')
+  ]},
+  thu: { name: 'Push · Home', exercises: [
+    homeEx('thu-h-dip', 'Dip', 3, [6, 15], 'compound', HOME_BW),
+    homeEx('thu-h-pushup', 'Feet-Elevated Push-Up', 3, [8, 25], 'compound', HOME_BW),
+    homeEx('thu-h-ohp', 'Seated Dumbbell Shoulder Press', 2, [8, 15], 'compound'),
+    homeEx('thu-h-fly', 'Dumbbell Fly', 2, [10, 20], 'isolation'),
+    homeEx('thu-h-latraise', 'Dumbbell Lateral Raise', 4, [12, 25], 'isolation', { bf: true }),
+    homeEx('thu-h-ohext', 'Dumbbell Overhead Triceps Extension', 3, [10, 20], 'isolation', { bf: true }),
+    homeEx('thu-h-skull', 'Skull Crusher', 2, [10, 20], 'isolation')
+  ]},
+  fri: { name: 'Pull · Home', exercises: [
+    homeEx('fri-h-pullup', 'Pull-Up', 3, [5, 12], 'compound', HOME_BW),
+    homeEx('fri-h-row', 'Dumbbell Row', 3, [10, 20], 'compound', { perSide: true }),
+    homeEx('fri-h-chinup', 'Chin-Up', 2, [5, 12], 'compound', HOME_BW),
+    homeEx('fri-h-pullover', 'Dumbbell Pullover', 2, [10, 20], 'isolation'),
+    homeEx('fri-h-reardelt', 'Bent-Over Dumbbell Rear Delt Raise', 3, [12, 25], 'isolation', { bf: true }),
+    homeEx('fri-h-shrug', 'Dumbbell Shrug', 3, [12, 25], 'isolation'),
+    homeEx('fri-h-preacher', 'Dumbbell Preacher Curl', 3, [8, 15], 'isolation', { bf: true, perSide: true }),
+    homeEx('fri-h-hammer', 'Hammer Curl', 2, [10, 20], 'isolation'),
+    homeEx('fri-h-latraise', 'Dumbbell Lateral Raise', 3, [12, 25], 'isolation'),
+    ...homeNeck('fri')
+  ]},
+  sat: { name: 'Legs B · Home', exercises: [
+    homeEx('sat-h-goblet', 'Goblet Squat', 3, [12, 25], 'compound'),
+    homeEx('sat-h-stepup', 'Step-Up', 2, [10, 20], 'compound', { perSide: true }),
+    homeEx('sat-h-backext', 'Back Extension', 3, [10, 20], 'isolation', HOME_BW),
+    homeEx('sat-h-sissy', 'Sissy Squat', 2, [8, 20], 'isolation', HOME_BW),
+    homeEx('sat-h-calf', 'Single-Leg Calf Raise', 4, [10, 20], 'isolation', { bf: true, perSide: true }),
+    homeEx('sat-h-abductor', 'Side-Lying Hip Abduction', 2, [15, 30], 'isolation', HOME_BW),
+    homeEx('sat-h-crunch', 'Weighted Crunch', 3, [10, 20], 'isolation'),
+    homeEx('sat-h-latraise', 'Dumbbell Lateral Raise', 3, [12, 25], 'isolation')
+  ]}
+};
+
+const APP_VERSION = '1.9';   // shown in Settings. Bump VERSION in sw.js too on every release.
 
 /* =====================================================================
    EXERCISE GUIDES: tap an exercise name in the app to see these.
@@ -710,7 +782,15 @@ const EXERCISE_INFO = {
   'Walking Lunge': { m: 'Quads, glutes', how: ['Dumbbells at your sides, step forward into a lunge.', 'Lower until your back knee nearly touches the floor.', 'Push up and step straight into the next lunge.'], tips: ['Longer steps = more glutes; shorter steps = more quads.'] },
   'Step-Up': { m: 'Quads, glutes', how: ['Dumbbells in hand, one foot on a knee-high box.', 'Drive up through that foot until you stand on the box.', 'Lower slowly. Finish the reps, then switch legs.'], tips: ["Don't push off with the back foot.", 'Start with your weaker leg.'] },
   'Cable Hip Abduction': { m: 'Outer glutes (glute medius)', how: ['Ankle strap on a low pulley; stand side-on with the strapped leg farther from the machine.', 'Raise that leg out to the side.', 'Return slowly.'], tips: ['Keep your torso upright; a small range is fine.'] },
-  'Side-Lying Hip Abduction': { m: 'Outer glutes (glute medius)', how: ['Lie on your side, bottom knee bent, top leg straight.', 'Raise the top leg up and slightly back.', 'Lower slowly. Do both sides.'], tips: ['0 kg = bodyweight; ankle weights add load.'] }
+  'Side-Lying Hip Abduction': { m: 'Outer glutes (glute medius)', how: ['Lie on your side, bottom knee bent, top leg straight.', 'Raise the top leg up and slightly back.', 'Lower slowly. Do both sides.'], tips: ['0 kg = bodyweight; ankle weights add load.'] },
+  // home versions (Gym / Home switch)
+  'Dip': { m: 'Chest, triceps, front delts', how: ['Grip the bars with straight arms and lean your chest a little forward.', 'Lower until your upper arms are about level with the floor.', 'Push back up until your arms are straight.'], tips: ['Leaning forward works more chest; staying upright works more triceps.', 'Hold a dumbbell between your feet to add weight (0 kg = bodyweight).'] },
+  'Feet-Elevated Push-Up': { m: 'Upper chest, front delts, triceps', how: ['Feet on the bench, hands on the floor a bit wider than your shoulders, body in one straight line.', 'Lower until your chest nearly touches the floor, elbows about 45° from your body.', 'Push back up.'], tips: ['Feet up moves the work to the upper chest, like an incline press.', 'Too easy? Pause 2 seconds at the bottom or lower over 3 seconds (0 kg = bodyweight).'] },
+  'Chin-Up': { m: 'Lats, biceps', how: ['Hang from the bar, palms facing you, hands about shoulder width.', 'Pull until your chin clears the bar.', 'Lower all the way to straight arms.'], tips: ["Can't do enough reps? Jump up and lower yourself slowly over 3–5 seconds.", 'Log added weight in kg; 0 means bodyweight.'] },
+  'Dumbbell Preacher Curl': { m: 'Biceps (especially in the stretch)', how: ['Upper arm flat on the curl pad of your bench, a dumbbell in that hand.', 'Curl until your forearm is almost vertical.', 'Lower slowly to almost straight.'], tips: ['Do your weaker arm first.', "Control the bottom; don't let the dumbbell drop."] },
+  'Dumbbell Shrug': { m: 'Upper traps', how: ['Stand tall with a dumbbell in each hand at your sides.', 'Lift your shoulders straight up toward your ears and hold for 1 second.', 'Lower all the way down.'], tips: ['15 kg is light for traps: go for high reps and a 2-second squeeze at the top.'] },
+  'Seated Dumbbell Shoulder Press': { m: 'Front and side delts, triceps', how: ['Sit on the end of your bench, back straight, dumbbells at shoulder height.', 'Press up until your arms are almost straight.', 'Lower back to shoulder height.'], tips: ['Keep your ribs down; no leaning back.', 'Elbows a little in front of your body.'] },
+  'Back Extension': { m: 'Glutes, hamstrings, lower back', how: ['Hook your feet into the back-extension part of your bench, hips just over the pad.', 'Lower your upper body by bending at the hips, back flat.', 'Come up until your body is in a straight line and squeeze your glutes.'], tips: ['Hold a dumbbell plate to your chest to add weight (0 kg = bodyweight).', "Don't swing up past straight."] }
 };
 // Swap ideas for each slot (same muscles), shown in the exercise sheet on top of its own variants and "Other…".
 const SWAP_IDEAS = {
@@ -768,7 +848,10 @@ const SKETCH_LIKE = {
   'Machine Pullover': 'Straight-Arm Cable Pulldown',
   'Band Neck Flexion': { from: '~Neck Flexion Upright', same: true }, 'Manual-Resistance Neck Flexion': { from: '~Neck Flexion Upright', same: true },
   'Neck Harness Extension': { from: '~Neck Extension Upright', same: true }, 'Band Neck Extension': { from: '~Neck Extension Upright', same: true },
-  'Band Lateral Neck Flexion': { from: '~Lateral Neck Upright', same: true }, 'Manual-Resistance Lateral Neck Flexion': { from: '~Lateral Neck Upright', same: true }
+  'Band Lateral Neck Flexion': { from: '~Lateral Neck Upright', same: true }, 'Manual-Resistance Lateral Neck Flexion': { from: '~Lateral Neck Upright', same: true },
+  'Chin-Up': 'Pull-Up', 'Dumbbell Preacher Curl': { from: 'Preacher Curl', gear: 'db', same: true }, 'Dumbbell Shrug': { from: 'Shrugs', same: true },
+  'Seated Dumbbell Shoulder Press': { from: 'Shoulder Press', same: true }, 'Back Extension': { from: '45° Back Extension', same: true },
+  'Feet-Elevated Push-Up': { from: 'Incline Bench Press', gear: 'none' }
 };
 // A sketch for any exercise name: its own, or the closest one (with different gear if needed).
 function skResolve(name) {
@@ -783,6 +866,7 @@ function skWithGear(spec, gear) {
   let eq = (spec.eq || []).slice();
   const atHand = (q) => q.at === 'hand' || q.at === 'hand2';
   if (gear === 'db') eq = eq.filter((q) => !(q.k === 'cable' && (q.b === 'hand' || q.b === 'hand2'))).map((q) => ((q.k === 'plate' || q.k === 'dot') && atHand(q) ? { k: 'db', at: q.at } : q));
+  if (gear === 'none') eq = eq.filter((q) => !(['plate', 'db', 'dot'].includes(q.k) && atHand(q)) && !(q.k === 'cable' && (q.b === 'hand' || q.b === 'hand2')));
   if (gear === 'handles') eq = eq.map((q) => (q.k === 'plate' && atHand(q) ? { k: 'dot', at: q.at, r: 3 } : q));
   if (gear === 'bar') eq = spec.view === 'front' ? eq.filter((q) => q.k !== 'db').concat([{ k: 'line', a: 'hand', b: 'hand2', w: 2.2 }]) : eq.map((q) => (q.k === 'db' ? { k: 'plate', at: q.at, r: 5 } : q));
   return Object.assign({}, spec, { eq });
@@ -1022,6 +1106,9 @@ const SKETCHES = {
   'Cable Hip Abduction': { view: 'front', vb: [25, 0, 140, 140], fix: ['ank2', 100, 129],
     eq: [{ k: 'rect', x: 37, y: 8, w: 8, h: 126 }, { k: 'cable', a: [45, 126], b: 'ank' }],
     A: { th: 92, sh: 92, th2: 90, sh2: 90, ua: 100, fa: 95, ua2: 178, fa2: 180 }, B: { th: 58, sh: 58 } },
+  'Dip': { vb: [40, -12, 110, 150], fix: ['hand', 100, 63],
+    eq: [{ k: 'line', a: [78, 65], b: [128, 65], w: 3, z3: 1.6, zs: [15, -15] }, { k: 'rect', x: 80, y: 65, w: 4, h: 69, z3: 2, zs: [15, -15] }, { k: 'rect', x: 122, y: 65, w: 4, h: 69, z3: 2, zs: [15, -15] }],
+    A: { t: -80, n: -78, th: 100, sh: 150, ft: 110, ua: 93, fa: 91 }, B: { t: -70, n: -68, ua: 168, fa: 88 } },
   'Side-Lying Hip Abduction': { view: 'front', vb: [20, 40, 150, 80], fix: ['hip', 100, 92], floor: 111,
     eq: [{ k: 'rect', x: 30, y: 107, w: 130, h: 4 }],
     A: { t: 180, n: 180, th: 2, sh: 2, ft: 0, th2: 4, sh2: 4, ft2: 0, ua: 10, fa: 10, ua2: 200, fa2: 300 }, B: { th: -32, sh: -32 } }
@@ -1093,6 +1180,7 @@ const SK_INFO = {
   'Dumbbell Pullover': { p: ['lats'], s: ['chest'], ang: [['sho', 'hip', 'elb', 'Shoulder']], tr: ['hand'] },
   'Step-Up': { one: true, p: ['quads', 'glutes'], ang: [['knee', 'hip1', 'ank', 'Knee']], tr: ['hip'] },
   'Cable Hip Abduction': { one: true, p: ['glute_med'], ang: [['hip1', 'down', 'knee', 'Leg']], tr: ['ank'] },
+  'Dip': { p: ['chest', 'triceps'], s: ['delt_f'], ang: [['elb', 'sho1', 'hand', 'Elbow']], tr: ['sho'] },
   'Side-Lying Hip Abduction': { one: true, p: ['glute_med'], ang: [['hip', 'knee2', 'knee', 'Legs apart']], tr: ['ank'] }
 };
 const MUSCLE_LABEL = { chest: 'Chest', delt_f: 'Front delts', delt_s: 'Side delts', delt_r: 'Rear delts', triceps: 'Triceps', biceps: 'Biceps', brach: 'Brachialis', forearm: 'Forearms', lats: 'Lats', upper_back: 'Upper back', traps: 'Traps', abs: 'Abs', low_back: 'Lower back', glutes: 'Glutes', glute_med: 'Outer glutes', quads: 'Quads', hams: 'Hamstrings', adductors: 'Inner thighs', calves: 'Calves', neck_f: 'Front of neck', neck_b: 'Back of neck', neck_s: 'Side of neck' };
@@ -1547,7 +1635,7 @@ const SK3 = {
 const SK3_ALIAS = {
   'Dumbbell Bench Press': ['Bench Press', 'dumbbells'], 'Smith Machine Bench Press': ['Bench Press', 'barbell'],
   'Incline Dumbbell Press': ['Incline Bench Press', 'dumbbells'], 'Incline Smith Machine Press': ['Incline Bench Press', 'barbell'], 'Incline Machine Press': ['Incline Bench Press', 'handles'],
-  'Smith Machine Shoulder Press': ['Shoulder Press', 'barbell'], 'Standing Overhead Press': ['Shoulder Press', 'barbell'], 'Arnold Press': ['Shoulder Press', 'dumbbells']
+  'Smith Machine Shoulder Press': ['Shoulder Press', 'barbell'], 'Seated Dumbbell Shoulder Press': ['Shoulder Press', 'dumbbells'], 'Feet-Elevated Push-Up': ['Incline Bench Press', 'none'], 'Standing Overhead Press': ['Shoulder Press', 'barbell'], 'Arnold Press': ['Shoulder Press', 'dumbbells']
 };
 /* Muscles in 3D. Torso patches sit in torso coordinates [up the spine, toward the chest, sideways]:
    c = centre, a / b = half-axes [direction…, length], n = the way the patch faces (mirrored to both sides).
@@ -1828,7 +1916,7 @@ function sk3PressModel(name) {
     sk3Body(P, { hip: sp.hip, sho: tp(40, 0, 0), head, A: sp.A, F: sp.F, face: sp.F, top: sp.A, R, Lf, arms: true, legs: true, one: false }, mus, u);
     if (gear === 'dumbbells') for (const h of [R.hand, Lf.hand]) sk3Dumbbell(P, h, Z, 4.8);
     else if (gear === 'handles') for (const h of [R.hand, Lf.hand]) P.part(v3.add(h, v3.mul(sp.F, 0.5)), () => P.cap(v3.sub(h, v3.mul(sp.A, 3.6)), v3.add(h, v3.mul(sp.A, 3.6)), 1.5, 1.5, 'sk3-handle'));
-    else sk3Barbell(P, Lf.hand, R.hand, 13);
+    else if (gear !== 'none') sk3Barbell(P, Lf.hand, R.hand, 13);
     P.flush();
     const tr = []; for (let i = 0; i <= 16; i++) tr.push(press(i / 16).H);
     P.trace(tr);
@@ -1890,12 +1978,12 @@ function sk3LiftModel(name, r) {
   for (const q of spec.eq || []) {
     if (q.k === 'rect') {
       const c2 = [q.x + q.w / 2, q.y + q.h / 2];
-      if (view === 'side') boxes.push({ c: W(c2, q.zc || 0), h: [q.w / 2, q.h / 2, q.z3 || (q.w <= 9 && q.h >= 40 ? 4.5 : 11)] });
+      if (view === 'side') for (const zc of q.zs || [q.zc || 0]) boxes.push({ c: W(c2, zc), h: [q.w / 2, q.h / 2, q.z3 || (q.w <= 9 && q.h >= 40 ? 4.5 : 11)] });
       else if (view === 'front') boxes.push({ c: W(c2, q.xc || 0), h: [q.d3 || 4.5, q.h / 2, q.w / 2] });
       else if (legTop) boxes.push({ c: W(c2, -10), h: [q.h / 2, 2.5, q.w / 2] });
       else boxes.push({ c: W(c2, 32), h: [q.h / 2, 13, q.w / 2] });
     } else if (q.k === 'line' && Array.isArray(q.a) && Array.isArray(q.b) && q.z3 !== 'zbar' && view !== 'top') {
-      boxes.push(slab(W(q.a, 0), W(q.b, 0), q.w || 5, q.z3 || ((q.w || 5) >= 6 ? 11 : 3.5), depthAxis));
+      for (const zc of q.zs || [0]) boxes.push(slab(W(q.a, zc), W(q.b, zc), q.w || 5, q.z3 || ((q.w || 5) >= 6 ? 11 : 3.5), depthAxis));
     }
   }
   const draw = (P, u) => {
@@ -2113,8 +2201,14 @@ function daysAgoText(iso) {
 /* ---------------- program lookups ---------------- */
 const SLOT = {};
 for (const day of Object.keys(PROGRAM)) for (const ex of PROGRAM[day].exercises) SLOT[ex.id] = { ex, day };
+for (const day of Object.keys(HOME)) for (const ex of HOME[day].exercises) SLOT[ex.id] = { ex, day };
+// every exercise a day can hold (gym and home), for history lookups
+const exOfDay = (day) => (PROGRAM[day] ? PROGRAM[day].exercises.concat(HOME[day] ? HOME[day].exercises : []) : []);
+// is this workout set to "Home", and which list does it show
+function isHome(week, day) { const s = getSession(week, day); return !!(s && s.home && HOME[day]); }
+function progOf(week, day) { return PROGRAM[day] ? (isHome(week, day) ? HOME[day] : PROGRAM[day]) : null; }
 const mvOf = (ex, variant) => variant || ex.name;           // movement = the picked variant / swap, else the program name
-const isAddedWeight = (mv) => /pull-?up|chin-?up|\bdips?\b|knee raise|nordic|sissy|back extension|side-lying/i.test(mv);   // weight = added weight, 0 = bodyweight
+const isAddedWeight = (mv) => /pull-?up|chin-?up|push-?up|\bdips?\b|knee raise|nordic|sissy|back extension|side-lying/i.test(mv);   // weight = added weight, 0 = bodyweight
 const workingSets = (ex, week) => week === DELOAD_WEEK ? Math.ceil(ex.sets / 2) : ex.sets;
 const bfAllowed = (ex, week) => ex.type === 'isolation' && ex.bf === true && week !== DELOAD_WEEK;
 const perSideLabel = (ex) => ex.perSide ? (/squat|lunge|\bleg\b/i.test(ex.name) ? 'per leg' : 'per side') : '';
@@ -2194,7 +2288,9 @@ function normalizeState(raw) {
     // Sunday dated Monday's workout Sunday). Untouched-by-hand sessions with no finished sets,
     // or dated before the program even started, go back to their planned day.
     if (!dm && planned && (!anyDone || date < isoDate(start))) date = planned;
-    sessions[key] = dm ? { date, dm: true, exercises } : { date, exercises };
+    sessions[key] = { date, exercises };
+    if (dm) sessions[key].dm = true;
+    if (ses.home === true) sessions[key].home = true;   // trained at home that day
   }
   const checkins = {}, inCk = plainObj(s.checkins) || {};
   for (const day of Object.keys(inCk)) {
@@ -2270,7 +2366,7 @@ async function zenoSend(manual) {
   let ok = false;
   try {
     const program = {};
-    for (const d of Object.keys(PROGRAM)) program[d] = { name: PROGRAM[d].name, exercises: PROGRAM[d].exercises.map((e) => ({ id: e.id, name: e.name, sets: e.sets, reps: e.reps, type: e.type })) };
+    for (const d of Object.keys(PROGRAM)) program[d] = { name: PROGRAM[d].name, exercises: exOfDay(d).map((e) => ({ id: e.id, name: e.name, sets: e.sets, reps: e.reps, type: e.type })) };
     const res = await fetch(zeno.url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${zeno.key}` },
@@ -2388,7 +2484,7 @@ function findLast(week, day, ex, variant) {
     const o = ord(k.week, k.day);
     if (o >= cur) continue;
     const s = state.sessions[key];
-    for (const pex of PROGRAM[k.day].exercises) {
+    for (const pex of exOfDay(k.day)) {
       const e = s.exercises && s.exercises[pex.id];
       if (!e || !doneSets(e).length || mvOf(pex, e.variant) !== mv) continue;
       const c = { week: k.week, day: k.day, date: s.date, data: e, sameSlot: pex.id === ex.id, o };
@@ -2418,7 +2514,10 @@ function progression(ex, week, last) {
   if (!last) return { kind: 'first' };
   const sets = doneSets(last.data);
   const top = ex.reps[1];
-  if (sets.length >= ex.sets && sets.slice(0, ex.sets).every((s) => (s.r || 0) >= top)) return { kind: 'up' };
+  if (sets.length >= ex.sets && sets.slice(0, ex.sets).every((s) => (s.r || 0) >= top)) {
+    if (ex.max && Math.max(...sets.map((s) => +s.w || 0)) + ex.inc > ex.max + 1e-9) return { kind: 'maxed' };
+    return { kind: 'up' };
+  }
   return { kind: 'beat' };
 }
 function fmtSet(w, r, added) {
@@ -2457,7 +2556,7 @@ function movementHistory(mv) {
     const k = parseKey(key);
     if (!k || !PROGRAM[k.day]) continue;
     const s = state.sessions[key];
-    for (const pex of PROGRAM[k.day].exercises) {
+    for (const pex of exOfDay(k.day)) {
       const e = s.exercises && s.exercises[pex.id];
       if (!e || mvOf(pex, e.variant) !== mv) continue;
       const ds = doneSets(e).filter((x) => (x.r || 0) > 0);
@@ -2475,7 +2574,7 @@ function movementHistory(mv) {
 }
 function allMovements() {
   const seen = new Map();
-  for (const day of Object.keys(PROGRAM)) for (const ex of PROGRAM[day].exercises) for (const mv of (ex.alt || [ex.name])) if (!seen.has(mv)) seen.set(mv, true);
+  for (const day of Object.keys(PROGRAM)) for (const ex of exOfDay(day)) for (const mv of (ex.alt || [ex.name])) if (!seen.has(mv)) seen.set(mv, true);
   for (const s of Object.values(state.sessions)) for (const e of Object.values((s && s.exercises) || {})) if (e && e.variant && !seen.has(e.variant)) seen.set(e.variant, true);
   return Array.from(seen.keys()).map((mv) => ({ mv, n: movementHistory(mv).length }));
 }
@@ -2518,7 +2617,7 @@ function renderHeader() {
   const { week, day } = ui;
   const s = getSession(week, day);
   const date = s ? s.date : plannedDate(week, day);
-  const name = PROGRAM[day] ? PROGRAM[day].name : 'Rest day';
+  const pg = progOf(week, day), name = pg ? pg.name : 'Rest day';
   const dl = week === DELOAD_WEEK;
   topEl.innerHTML = `
     <div class="hdr">
@@ -2556,11 +2655,14 @@ function bannersHtml() {
 
 function renderTrain(dir) {
   const { week, day } = ui;
-  const prog = PROGRAM[day];
+  const prog = progOf(week, day);
   let h = bannersHtml();
   if (!prog) {
     h += restDayHtml();
   } else {
+    const home = isHome(week, day);
+    h += `<div class="seg mode-seg" role="group" aria-label="Where you train today"><button type="button" class="${home ? '' : 'on'}" data-act="setMode" data-m="gym" aria-pressed="${!home}">Gym</button><button type="button" class="${home ? 'on' : ''}" data-act="setMode" data-m="home" aria-pressed="${home}">Home</button></div>`;
+    if (home) h += '<div class="banner info"><span><strong>Home version:</strong> same muscles, about 45–60 min. Your dumbbells stop at 15 kg, so when a set gets easy, add reps or lower each rep over 3 seconds. Take every set to 1–2 reps short of failure.</span></div>';
     if (week === DELOAD_WEEK) h += '<div class="banner deload"><strong>Deload week</strong><span>Half the sets, same weights, stop at 3–4 reps in reserve. No beyond-failure work.</span></div>';
     h += prog.exercises.map((ex) => cardHtml(week, day, ex)).join('');
     const s = getSession(week, day);
@@ -2622,6 +2724,7 @@ function cardHtml(week, day, ex) {
   const p = progression(ex, week, last);
   let badge = '';
   if (p.kind === 'up') badge = `<button type="button" class="badge up" data-act="applyInc">↑ Add weight +${fmtKg(ex.inc)} kg <small>tap to fill</small></button>`;
+  else if (p.kind === 'maxed') badge = `<p class="badge beat">${fmtKg(ex.max)} kg is your max at home: beat last time with more reps, or lower each rep over 3 seconds</p>`;
   else if (p.kind === 'beat') badge = '<p class="badge beat">Goal: beat last time (+1 rep on any set)</p>';
   else if (p.kind === 'first') badge = `<p class="badge first">First session: find a weight for ${ex.reps[0]}–${ex.reps[1]} reps</p>`;
   else badge = '<p class="badge dl">Deload: keep the weight, leave 3–4 reps in the tank</p>';
@@ -2868,7 +2971,7 @@ function sidesHtml(hist) {
 function bfAnalysisHtml() {
   const groups = { none: [], partials: [], negatives: [], both: [] };
   const bfMoves = new Set();
-  for (const day of Object.keys(PROGRAM)) for (const ex of PROGRAM[day].exercises) if (ex.bf) for (const mv of (ex.alt || [ex.name])) bfMoves.add(mv);
+  for (const day of Object.keys(PROGRAM)) for (const ex of exOfDay(day)) if (ex.bf) for (const mv of (ex.alt || [ex.name])) bfMoves.add(mv);
   let sections = '';
   for (const mv of bfMoves) {
     const hist = movementHistory(mv);
@@ -3034,7 +3137,7 @@ function stepValue(slot, kind, dir, card) {
   const row = card.querySelector(`.set-row[data-i="${i}"]`);
   if (kind === 'w') {
     const base = s.w != null ? s.w : (g.w != null ? g.w : 0);
-    s.w = Math.max(0, round2(base + dir * ex.inc));
+    s.w = Math.max(0, Math.min(ex.max || Infinity, round2(base + dir * ex.inc)));
     row.querySelector('.w').value = fmtKg(s.w);
   } else if (kind === 'l' || kind === 'rr') {
     const key = kind === 'l' ? 'rL' : 'rR', ghost = kind === 'l' ? g.rl : g.rr;
@@ -3058,7 +3161,7 @@ function applyIncrement(slot) {
     const s = ensureSet(e, i);
     if (s.done) continue;
     const L = ls[i] || ls[ls.length - 1];
-    if (L && L.w != null) s.w = round2(+L.w + ex.inc);
+    if (L && L.w != null) s.w = Math.min(ex.max || Infinity, round2(+L.w + ex.inc));
   }
   afterMutation();
   rerenderCard(slot);
@@ -3105,7 +3208,7 @@ function weekSheet() {
 function daySheet() {
   let h = `<h2>Week ${ui.week}: choose day</h2><div class="day-list">`;
   for (const d of DAY_KEYS) {
-    const p = PROGRAM[d], s = getSession(ui.week, d), date = s ? s.date : plannedDate(ui.week, d);
+    const p = progOf(ui.week, d), s = getSession(ui.week, d), date = s ? s.date : plannedDate(ui.week, d);
     const done = p ? sessionDoneCount(ui.week, d) : 0;
     const total = p ? p.exercises.reduce((a, ex) => a + workingSets(ex, ui.week), 0) : 0;
     h += `<button type="button" class="day-item${d === ui.day ? ' on' : ''}${p ? '' : ' rest'}" data-act="goDay" data-d="${d}"><span class="dn">${DAY_SHORT[d]}</span><span class="dt">${p ? esc(p.name) : 'Rest day'}</span><span class="dd">${date ? fmtShort(date) : ''}</span><span class="dc">${done ? `${done}/${total}` : ''}</span></button>`;
@@ -3113,7 +3216,7 @@ function daySheet() {
   openSheet(h + '</div>');
 }
 function summarySheet() {
-  const { week, day } = ui, prog = PROGRAM[day];
+  const { week, day } = ui, prog = progOf(week, day);
   if (!prog) return;
   const s = getSession(week, day), key = sessionKey(week, day);
   let done = 0, total = 0, vol = 0;
@@ -3197,7 +3300,7 @@ function applySwap(slot, v) {
   toast(`Now: ${mvOf(ex, e.variant)}`);
 }
 function rerenderMovement(mv) {
-  const prog = PROGRAM[ui.day];
+  const prog = progOf(ui.week, ui.day);
   if (ui.tab !== 'train' || !prog) return;
   for (const ex of prog.exercises) if (mvOf(ex, currentVariant(ui.week, ui.day, ex)) === mv) { delete ui.active[ex.id]; rerenderCard(ex.id); }
 }
@@ -3252,7 +3355,7 @@ function buildCSV() {
     .sort((a, b) => { const da = state.sessions[a.k].date, db = state.sessions[b.k].date; return da < db ? -1 : da > db ? 1 : ord(a.p.week, a.p.day) - ord(b.p.week, b.p.day); });
   for (const { k, p } of keys) {
     const s = state.sessions[k];
-    for (const ex of PROGRAM[p.day].exercises) {
+    for (const ex of exOfDay(p.day)) {
       const e = s.exercises && s.exercises[ex.id];
       if (!e || !Array.isArray(e.sets)) continue;
       const doneIdx = e.sets.map((x, i) => (x && x.done ? i : -1)).filter((i) => i >= 0);
@@ -3260,7 +3363,7 @@ function buildCSV() {
       for (const i of doneIdx) {
         const x = e.sets[i];
         const useBf = ex.bf && i === lastIdx && e.bf && e.bf.type && e.bf.type !== 'none';
-        out.push([s.date, p.week, PROGRAM[p.day].name, ex.name, e.variant || '', i + 1, x.w == null ? '' : x.w, x.r == null ? '' : x.r, useBf ? e.bf.type : '', useBf ? (e.bf.reps || 0) : '', x.rL == null ? '' : x.rL, x.rR == null ? '' : x.rR]);
+        out.push([s.date, p.week, (s.home && HOME[p.day] ? HOME[p.day] : PROGRAM[p.day]).name, ex.name, e.variant || '', i + 1, x.w == null ? '' : x.w, x.r == null ? '' : x.r, useBf ? e.bf.type : '', useBf ? (e.bf.reps || 0) : '', x.rL == null ? '' : x.rL, x.rR == null ? '' : x.rR]);
       }
     }
   }
@@ -3408,6 +3511,15 @@ document.addEventListener('click', async (ev) => {
       e.bf.reps = Math.max(0, (+e.bf.reps || 0) + (act === 'bfr+' ? 1 : -1));
       const inp = card.querySelector('.bf-reps'); if (inp) inp.value = e.bf.reps || '';
       afterMutation(); break;
+    }
+    case 'setMode': {
+      const want = t.dataset.m === 'home';
+      if (want === isHome(ui.week, ui.day)) break;
+      const s = ensureSession(ui.week, ui.day);
+      if (want) s.home = true; else delete s.home;
+      ui.active = {};
+      afterMutation(); renderHeader(); renderTrain();
+      break;
     }
     case 'summary': summarySheet(); break;
     case 'setStart': {
