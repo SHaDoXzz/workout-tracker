@@ -544,20 +544,20 @@ a.btn { text-decoration: none; color: var(--text); }
    bf      = true allows beyond-failure options on the LAST set (isolation only)
    alt     = selectable variants (history is tracked per variant)
    perSide = reps are counted per side / per leg
+   newRange = the rep range changed on PLAN_FROM: the card says to go lighter until he reaches it
    Slot ids ("mon-bench") must be unique per day. Don't rename ids once you
    have logged data, or that history won't line up any more.
    ===================================================================== */
 const PROGRAM = {
   "mon": { "name": "Upper A", "exercises": [
     { "id": "mon-bench",     "name": "Bench Press",                    "sets": 3, "reps": [5, 8],   "type": "compound",  "inc": 2.5 },
-    { "id": "mon-row",       "name": "Row",                            "sets": 3, "reps": [6, 10],  "type": "compound",  "inc": 2.5, "alt": ["Machine Row", "Chest-Supported Row"] },
-    { "id": "mon-incline",   "name": "Incline Bench Press",            "sets": 2, "reps": [8, 12],  "type": "compound",  "inc": 2.5 },
+    { "id": "mon-csrow",     "name": "Chest-Supported Row",            "sets": 3, "reps": [6, 10],  "type": "compound",  "inc": 2.5 },
     { "id": "mon-pulldown",  "name": "Lat Pulldown",                   "sets": 3, "reps": [8, 12],  "type": "compound",  "inc": 2.5 },
+    { "id": "mon-fly",       "name": "Cable Fly",                      "sets": 2, "reps": [10, 15], "type": "isolation", "inc": 1 },
     { "id": "mon-latraise",  "name": "Single-Arm Cable Lateral Raise", "sets": 3, "reps": [12, 20], "type": "isolation", "inc": 1,   "bf": true, "perSide": true },
     { "id": "mon-reardelt",  "name": "Reverse Pec Deck",               "sets": 2, "reps": [12, 20], "type": "isolation", "inc": 2.5 },
-    { "id": "mon-shrug",     "name": "Shrugs",                         "sets": 3, "reps": [8, 15],  "type": "isolation", "inc": 2.5 },
     { "id": "mon-pushdown",  "name": "Cable Triceps Pushdown",         "sets": 2, "reps": [10, 15], "type": "isolation", "inc": 2.5 },
-    { "id": "mon-preacher",  "name": "Preacher Curl",                  "sets": 2, "reps": [8, 15],  "type": "isolation", "inc": 1,   "bf": true },
+    { "id": "mon-curl",      "name": "Bayesian Cable Curl",            "sets": 3, "reps": [10, 15], "type": "isolation", "inc": 1, "bf": true, "perSide": true },
     { "id": "mon-neckflex",  "name": "Neck Flexion",                   "sets": 2, "reps": [15, 25], "type": "neck",      "inc": 1 },
     { "id": "mon-neckext",   "name": "Neck Extension",                 "sets": 2, "reps": [15, 25], "type": "neck",      "inc": 1 },
     { "id": "mon-necklat",   "name": "Lateral Neck Flexion",           "sets": 1, "reps": [15, 20], "type": "neck",      "inc": 1,   "perSide": true }
@@ -569,14 +569,12 @@ const PROGRAM = {
     { "id": "tue-legcurl",   "name": "Leg Curl",                       "sets": 3, "reps": [10, 15], "type": "isolation", "inc": 2.5, "bf": true, "alt": ["Seated Leg Curl", "Lying Leg Curl"] },
     { "id": "tue-calf",      "name": "Calf Raise",                     "sets": 4, "reps": [8, 15],  "type": "isolation", "inc": 2.5, "bf": true },
     { "id": "tue-adductor",  "name": "Adductor Machine",               "sets": 2, "reps": [12, 20], "type": "isolation", "inc": 2.5 },
-    { "id": "tue-crunch",    "name": "Cable Crunch",                   "sets": 3, "reps": [10, 15], "type": "isolation", "inc": 2.5 },
-    { "id": "tue-latraise",  "name": "Single-Arm Cable Lateral Raise", "sets": 3, "reps": [12, 20], "type": "isolation", "inc": 1,   "perSide": true }
+    { "id": "tue-crunch",    "name": "Cable Crunch",                   "sets": 3, "reps": [10, 15], "type": "isolation", "inc": 2.5 }
   ]},
   "thu": { "name": "Push", "exercises": [
-    { "id": "thu-incline",   "name": "Incline Bench Press",            "sets": 3, "reps": [6, 10],  "type": "compound",  "inc": 2.5 },
-    { "id": "thu-chestpress","name": "Machine Chest Press",            "sets": 3, "reps": [8, 12],  "type": "compound",  "inc": 2.5 },
-    { "id": "thu-ohp",       "name": "Shoulder Press",                 "sets": 2, "reps": [6, 10],  "type": "compound",  "inc": 2.5 },
-    { "id": "thu-fly",       "name": "Cable Fly",                      "sets": 2, "reps": [10, 15], "type": "isolation", "inc": 1 },
+    { "id": "thu-smith",     "name": "Incline Smith Machine Press",    "sets": 4, "reps": [6, 10],  "type": "compound",  "inc": 2.5 },
+    { "id": "thu-ohp",       "name": "Shoulder Press",                 "sets": 3, "reps": [10, 12], "type": "compound",  "inc": 2.5, "newRange": true },
+    { "id": "thu-fly",       "name": "Cable Fly",                      "sets": 3, "reps": [10, 15], "type": "isolation", "inc": 1 },
     { "id": "thu-latraise",  "name": "Single-Arm Cable Lateral Raise", "sets": 4, "reps": [12, 20], "type": "isolation", "inc": 1,   "bf": true, "perSide": true },
     { "id": "thu-ohext",     "name": "Overhead Cable Triceps Extension","sets": 3, "reps": [10, 15], "type": "isolation", "inc": 2.5, "bf": true },
     { "id": "thu-pushdown",  "name": "Cable Triceps Pushdown",         "sets": 2, "reps": [10, 15], "type": "isolation", "inc": 2.5 }
@@ -584,21 +582,19 @@ const PROGRAM = {
   "fri": { "name": "Pull", "exercises": [
     { "id": "fri-vertical",  "name": "Vertical Pull",                  "sets": 3, "reps": [6, 10],  "type": "compound",  "inc": 2.5, "alt": ["Lat Pulldown", "Pull-Up"] },
     { "id": "fri-machrow",   "name": "Machine Row",                    "sets": 3, "reps": [6, 10],  "type": "compound",  "inc": 2.5 },
-    { "id": "fri-csrow",     "name": "Chest-Supported Row",            "sets": 2, "reps": [10, 15], "type": "compound",  "inc": 2.5 },
     { "id": "fri-straight",  "name": "Straight-Arm Cable Pulldown",    "sets": 2, "reps": [10, 15], "type": "isolation", "inc": 2.5 },
     { "id": "fri-reardelt",  "name": "Reverse Pec Deck",               "sets": 3, "reps": [12, 20], "type": "isolation", "inc": 2.5, "bf": true },
     { "id": "fri-shrug",     "name": "Shrugs",                         "sets": 3, "reps": [10, 15], "type": "isolation", "inc": 2.5 },
     { "id": "fri-preacher",  "name": "Preacher Curl",                  "sets": 3, "reps": [8, 12],  "type": "isolation", "inc": 1,   "bf": true },
     { "id": "fri-hammer",    "name": "Hammer Curl",                    "sets": 2, "reps": [10, 15], "type": "isolation", "inc": 1 },
-    { "id": "fri-latraise",  "name": "Single-Arm Cable Lateral Raise", "sets": 3, "reps": [12, 20], "type": "isolation", "inc": 1,   "perSide": true },
     { "id": "fri-neckflex",  "name": "Neck Flexion",                   "sets": 2, "reps": [15, 25], "type": "neck",      "inc": 1 },
     { "id": "fri-neckext",   "name": "Neck Extension",                 "sets": 2, "reps": [15, 25], "type": "neck",      "inc": 1 },
     { "id": "fri-necklat",   "name": "Lateral Neck Flexion",           "sets": 1, "reps": [15, 20], "type": "neck",      "inc": 1,   "perSide": true }
   ]},
   "sat": { "name": "Legs B", "exercises": [
+    { "id": "sat-legcurl",   "name": "Seated Leg Curl",                "sets": 3, "reps": [10, 15], "type": "isolation", "inc": 2.5 },
     { "id": "sat-squat",     "name": "Squat Pattern",                  "sets": 3, "reps": [8, 12],  "type": "compound",  "inc": 5,   "alt": ["Hack Squat", "Leg Press"] },
     { "id": "sat-bss",       "name": "Bulgarian Split Squat",          "sets": 2, "reps": [8, 12],  "type": "compound",  "inc": 2,   "perSide": true },
-    { "id": "sat-legcurl",   "name": "Seated Leg Curl",                "sets": 3, "reps": [10, 15], "type": "isolation", "inc": 2.5 },
     { "id": "sat-legext",    "name": "Leg Extension",                  "sets": 2, "reps": [12, 15], "type": "isolation", "inc": 2.5, "bf": true },
     { "id": "sat-calf",      "name": "Calf Raise",                     "sets": 4, "reps": [10, 20], "type": "isolation", "inc": 2.5, "bf": true },
     { "id": "sat-abductor",  "name": "Abductor Machine",               "sets": 2, "reps": [15, 25], "type": "isolation", "inc": 2.5 },
@@ -626,12 +622,11 @@ const HOME = {
     homeEx('mon-h-bench', 'Dumbbell Bench Press', 3, [10, 20], 'compound'),
     homeEx('mon-h-pullup', 'Pull-Up', 3, [5, 12], 'compound', HOME_BW),
     homeEx('mon-h-row', 'Dumbbell Row', 3, [10, 20], 'compound', { perSide: true }),
-    homeEx('mon-h-pushup', 'Feet-Elevated Push-Up', 2, [8, 25], 'compound', HOME_BW),
+    homeEx('mon-h-fly', 'Dumbbell Fly', 2, [10, 20], 'isolation'),
     homeEx('mon-h-latraise', 'Dumbbell Lateral Raise', 3, [12, 25], 'isolation', { bf: true }),
     homeEx('mon-h-reardelt', 'Bent-Over Dumbbell Rear Delt Raise', 2, [12, 25], 'isolation'),
-    homeEx('mon-h-shrug', 'Dumbbell Shrug', 3, [12, 25], 'isolation'),
     homeEx('mon-h-skull', 'Skull Crusher', 2, [10, 20], 'isolation'),
-    homeEx('mon-h-preacher', 'Dumbbell Preacher Curl', 2, [8, 15], 'isolation', { bf: true, perSide: true }),
+    homeEx('mon-h-preacher', 'Dumbbell Preacher Curl', 3, [8, 15], 'isolation', { bf: true, perSide: true }),
     ...homeNeck('mon')
   ]},
   tue: { name: 'Lower A · Home', exercises: [
@@ -641,14 +636,12 @@ const HOME = {
     homeEx('tue-h-nordic', 'Nordic Ham Curl', 3, [3, 8], 'isolation', HOME_BW),
     homeEx('tue-h-calf', 'Single-Leg Calf Raise', 4, [10, 20], 'isolation', { bf: true, perSide: true }),
     homeEx('tue-h-adductor', 'Sumo Goblet Squat', 2, [12, 25], 'compound'),
-    homeEx('tue-h-abs', 'Hanging Knee Raise', 3, [8, 15], 'isolation', HOME_BW),
-    homeEx('tue-h-latraise', 'Dumbbell Lateral Raise', 3, [12, 25], 'isolation')
+    homeEx('tue-h-abs', 'Hanging Knee Raise', 3, [8, 15], 'isolation', HOME_BW)
   ]},
   thu: { name: 'Push · Home', exercises: [
-    homeEx('thu-h-dip', 'Dip', 3, [6, 15], 'compound', HOME_BW),
-    homeEx('thu-h-pushup', 'Feet-Elevated Push-Up', 3, [8, 25], 'compound', HOME_BW),
-    homeEx('thu-h-ohp', 'Seated Dumbbell Shoulder Press', 2, [8, 15], 'compound'),
-    homeEx('thu-h-fly', 'Dumbbell Fly', 2, [10, 20], 'isolation'),
+    homeEx('thu-h-pushup', 'Feet-Elevated Push-Up', 4, [8, 25], 'compound', HOME_BW),
+    homeEx('thu-h-ohp', 'Seated Dumbbell Shoulder Press', 3, [8, 15], 'compound'),
+    homeEx('thu-h-fly', 'Dumbbell Fly', 3, [10, 20], 'isolation'),
     homeEx('thu-h-latraise', 'Dumbbell Lateral Raise', 4, [12, 25], 'isolation', { bf: true }),
     homeEx('thu-h-ohext', 'Dumbbell Overhead Triceps Extension', 3, [10, 20], 'isolation', { bf: true }),
     homeEx('thu-h-skull', 'Skull Crusher', 2, [10, 20], 'isolation')
@@ -656,19 +649,17 @@ const HOME = {
   fri: { name: 'Pull · Home', exercises: [
     homeEx('fri-h-pullup', 'Pull-Up', 3, [5, 12], 'compound', HOME_BW),
     homeEx('fri-h-row', 'Dumbbell Row', 3, [10, 20], 'compound', { perSide: true }),
-    homeEx('fri-h-chinup', 'Chin-Up', 2, [5, 12], 'compound', HOME_BW),
     homeEx('fri-h-pullover', 'Dumbbell Pullover', 2, [10, 20], 'isolation'),
     homeEx('fri-h-reardelt', 'Bent-Over Dumbbell Rear Delt Raise', 3, [12, 25], 'isolation', { bf: true }),
     homeEx('fri-h-shrug', 'Dumbbell Shrug', 3, [12, 25], 'isolation'),
     homeEx('fri-h-preacher', 'Dumbbell Preacher Curl', 3, [8, 15], 'isolation', { bf: true, perSide: true }),
     homeEx('fri-h-hammer', 'Hammer Curl', 2, [10, 20], 'isolation'),
-    homeEx('fri-h-latraise', 'Dumbbell Lateral Raise', 3, [12, 25], 'isolation'),
     ...homeNeck('fri')
   ]},
   sat: { name: 'Legs B · Home', exercises: [
+    homeEx('sat-h-backext', 'Back Extension', 3, [10, 20], 'isolation', HOME_BW),
     homeEx('sat-h-goblet', 'Goblet Squat', 3, [12, 25], 'compound'),
     homeEx('sat-h-stepup', 'Step-Up', 2, [10, 20], 'compound', { perSide: true }),
-    homeEx('sat-h-backext', 'Back Extension', 3, [10, 20], 'isolation', HOME_BW),
     homeEx('sat-h-sissy', 'Sissy Squat', 2, [8, 20], 'isolation', HOME_BW),
     homeEx('sat-h-calf', 'Single-Leg Calf Raise', 4, [10, 20], 'isolation', { bf: true, perSide: true }),
     homeEx('sat-h-abductor', 'Side-Lying Hip Abduction', 2, [15, 30], 'isolation', HOME_BW),
@@ -677,7 +668,49 @@ const HOME = {
   ]}
 };
 
-const APP_VERSION = '1.9';   // shown in Settings. Bump VERSION in sw.js too on every release.
+/* ======================= THE PLAN BEFORE 17 DEC 2026 =======================
+   The plan changed on PLAN_FROM. Workouts planned before that day (or with sets logged in an exercise that
+   has left the plan) keep showing the old list, so nothing that was logged disappears.
+   OLD_EX = exercises that left the plan, or whose sets/reps changed. Never delete one or reuse its id. */
+const PLAN_FROM = '2026-12-17';
+const OLD_EX = {};
+for (const ex of [
+  { "id": "mon-row",       "name": "Row",                            "sets": 3, "reps": [6, 10],  "type": "compound",  "inc": 2.5, "alt": ["Machine Row", "Chest-Supported Row"] },
+  { "id": "mon-incline",   "name": "Incline Bench Press",            "sets": 2, "reps": [8, 12],  "type": "compound",  "inc": 2.5 },
+  { "id": "mon-shrug",     "name": "Shrugs",                         "sets": 3, "reps": [8, 15],  "type": "isolation", "inc": 2.5 },
+  { "id": "mon-preacher",  "name": "Preacher Curl",                  "sets": 2, "reps": [8, 15],  "type": "isolation", "inc": 1,   "bf": true },
+  { "id": "tue-latraise",  "name": "Single-Arm Cable Lateral Raise", "sets": 3, "reps": [12, 20], "type": "isolation", "inc": 1,   "perSide": true },
+  { "id": "thu-incline",   "name": "Incline Bench Press",            "sets": 3, "reps": [6, 10],  "type": "compound",  "inc": 2.5 },
+  { "id": "thu-chestpress","name": "Machine Chest Press",            "sets": 3, "reps": [8, 12],  "type": "compound",  "inc": 2.5 },
+  { "id": "thu-ohp",       "name": "Shoulder Press",                 "sets": 2, "reps": [6, 10],  "type": "compound",  "inc": 2.5 },
+  { "id": "thu-fly",       "name": "Cable Fly",                      "sets": 2, "reps": [10, 15], "type": "isolation", "inc": 1 },
+  { "id": "fri-csrow",     "name": "Chest-Supported Row",            "sets": 2, "reps": [10, 15], "type": "compound",  "inc": 2.5 },
+  { "id": "fri-latraise",  "name": "Single-Arm Cable Lateral Raise", "sets": 3, "reps": [12, 20], "type": "isolation", "inc": 1,   "perSide": true },
+  homeEx('mon-h-pushup', 'Feet-Elevated Push-Up', 2, [8, 25], 'compound', HOME_BW),
+  homeEx('mon-h-shrug', 'Dumbbell Shrug', 3, [12, 25], 'isolation'),
+  homeEx('mon-h-preacher', 'Dumbbell Preacher Curl', 2, [8, 15], 'isolation', { bf: true, perSide: true }),
+  homeEx('tue-h-latraise', 'Dumbbell Lateral Raise', 3, [12, 25], 'isolation'),
+  homeEx('thu-h-dip', 'Dip', 3, [6, 15], 'compound', HOME_BW),
+  homeEx('thu-h-pushup', 'Feet-Elevated Push-Up', 3, [8, 25], 'compound', HOME_BW),
+  homeEx('thu-h-ohp', 'Seated Dumbbell Shoulder Press', 2, [8, 15], 'compound'),
+  homeEx('thu-h-fly', 'Dumbbell Fly', 2, [10, 20], 'isolation'),
+  homeEx('fri-h-chinup', 'Chin-Up', 2, [5, 12], 'compound', HOME_BW),
+  homeEx('fri-h-latraise', 'Dumbbell Lateral Raise', 3, [12, 25], 'isolation')
+]) OLD_EX[ex.id] = ex;
+const OLD_DAYS = {
+  mon: { gym: ['bench', 'row', 'incline', 'pulldown', 'latraise', 'reardelt', 'shrug', 'pushdown', 'preacher', 'neckflex', 'neckext', 'necklat'],
+         home: ['bench', 'pullup', 'row', 'pushup', 'latraise', 'reardelt', 'shrug', 'skull', 'preacher', 'neckflex', 'neckext', 'necklat'] },
+  tue: { gym: ['legpress', 'rdl', 'legext', 'legcurl', 'calf', 'adductor', 'crunch', 'latraise'],
+         home: ['bss', 'rdl', 'sissy', 'nordic', 'calf', 'adductor', 'abs', 'latraise'] },
+  thu: { gym: ['incline', 'chestpress', 'ohp', 'fly', 'latraise', 'ohext', 'pushdown'],
+         home: ['dip', 'pushup', 'ohp', 'fly', 'latraise', 'ohext', 'skull'] },
+  fri: { gym: ['vertical', 'machrow', 'csrow', 'straight', 'reardelt', 'shrug', 'preacher', 'hammer', 'latraise', 'neckflex', 'neckext', 'necklat'],
+         home: ['pullup', 'row', 'chinup', 'pullover', 'reardelt', 'shrug', 'preacher', 'hammer', 'latraise', 'neckflex', 'neckext', 'necklat'] },
+  sat: { gym: ['squat', 'bss', 'legcurl', 'legext', 'calf', 'abductor', 'crunch', 'latraise'],
+         home: ['goblet', 'stepup', 'backext', 'sissy', 'calf', 'abductor', 'crunch', 'latraise'] }
+};
+
+const APP_VERSION = '2.0';   // shown in Settings. Bump VERSION in sw.js too on every release.
 
 /* =====================================================================
    EXERCISE GUIDES: tap an exercise name in the app to see these.
@@ -685,7 +718,7 @@ const APP_VERSION = '1.9';   // shown in Settings. Bump VERSION in sw.js too on 
    m = muscles · how = steps · tips = form notes · anim = built-in animation
    ===================================================================== */
 const EXERCISE_INFO = {
-  'Bench Press': { m: 'Chest, front delts, triceps', how: ['Lie with your eyes under the bar, feet planted, shoulder blades squeezed back and down.', 'Grip a bit wider than shoulder width and unrack with straight arms.', 'Lower the bar to your lower chest, elbows roughly 45–70° from your body.', 'Press up and slightly back until the bar is over your shoulders.'], tips: ['Keep a slight arch and your butt on the bench.', 'Use safety bars or a spotter. You stop at 1–2 reps in reserve anyway.'] },
+  'Bench Press': { m: 'Chest, front delts, triceps', how: ['Lie with your eyes under the bar, feet planted, shoulder blades squeezed back and down.', 'Grip a bit wider than shoulder width and unrack with straight arms.', 'Lower the bar to your lower chest, elbows roughly 45–70° from your body.', 'Press up and slightly back until the bar is over your shoulders.'], tips: ['Keep a slight arch and your butt on the bench.', 'Use safety bars or a spotter. Keep 1 rep spare on every set.'] },
   'Incline Bench Press': { m: 'Upper chest, front delts, triceps', how: ['Set the bench to about 30°.', 'Same setup as flat bench: shoulder blades back and down, feet planted.', 'Lower to your upper chest, just below the collarbones.', 'Press up until the bar is over your shoulders.'], tips: ['Steeper than about 45° turns it into a shoulder press.'] },
   'Machine Row': { m: 'Lats, mid-back, rear delts, biceps', how: ['Set the seat so the handles are at lower-chest height, chest against the pad.', 'Pull the handles toward you, driving your elbows back and squeezing your shoulder blades together.', 'Pause briefly, then let your arms stretch all the way forward.'], tips: ["Don't lean back to move the weight.", 'Let your shoulder blades slide forward on the stretch.'] },
   'Chest-Supported Row': { m: 'Mid-back, lats, rear delts', how: ['Lie chest-down on an incline bench (30–45°) or a chest-supported row machine.', 'Let the weights hang with straight arms.', 'Row your elbows back toward your hips, squeeze, then lower under control.'], tips: ['Keep your chest on the pad the whole time. No bouncing.'] },
@@ -797,6 +830,8 @@ const SWAP_IDEAS = {
   'Bench Press': ['Dumbbell Bench Press', 'Smith Machine Bench Press', 'Machine Chest Press'],
   'Row': ['Seated Cable Row', 'Dumbbell Row', 'T-Bar Row'],
   'Incline Bench Press': ['Incline Dumbbell Press', 'Incline Smith Machine Press', 'Incline Machine Press'],
+  'Incline Smith Machine Press': ['Incline Bench Press', 'Incline Dumbbell Press', 'Incline Machine Press'],
+  'Bayesian Cable Curl': ['Incline Dumbbell Curl', 'Preacher Curl', 'EZ-Bar Curl'],
   'Lat Pulldown': ['Close-Grip Lat Pulldown', 'Single-Arm Lat Pulldown', 'Pull-Up'],
   'Single-Arm Cable Lateral Raise': ['Dumbbell Lateral Raise', 'Lean-Away Dumbbell Lateral Raise', 'Machine Lateral Raise'],
   'Reverse Pec Deck': ['Cable Rear Delt Fly', 'Face Pull', 'Bent-Over Dumbbell Rear Delt Raise'],
@@ -2202,13 +2237,42 @@ function daysAgoText(iso) {
 const SLOT = {};
 for (const day of Object.keys(PROGRAM)) for (const ex of PROGRAM[day].exercises) SLOT[ex.id] = { ex, day };
 for (const day of Object.keys(HOME)) for (const ex of HOME[day].exercises) SLOT[ex.id] = { ex, day };
-// every exercise a day can hold (gym and home), for history lookups
-const exOfDay = (day) => (PROGRAM[day] ? PROGRAM[day].exercises.concat(HOME[day] ? HOME[day].exercises : []) : []);
+const RETIRED = {};              // day -> exercises no longer in the plan
+for (const day of Object.keys(OLD_DAYS)) RETIRED[day] = Object.values(OLD_EX).filter((ex) => ex.id.startsWith(day + '-') && !SLOT[ex.id]);
+for (const day of Object.keys(RETIRED)) for (const ex of RETIRED[day]) SLOT[ex.id] = { ex, day, retired: true };
+// the old plan's lists: the old entry where there is one, else today's
+const OLD_PLAN = { gym: {}, home: {} };
+for (const day of Object.keys(OLD_DAYS)) {
+  const list = (names, pre) => names.map((n) => OLD_EX[day + pre + n] || SLOT[day + pre + n].ex);
+  OLD_PLAN.gym[day] = { name: PROGRAM[day].name, exercises: list(OLD_DAYS[day].gym, '-') };
+  OLD_PLAN.home[day] = { name: HOME[day].name, exercises: list(OLD_DAYS[day].home, '-h-') };
+}
+// every exercise a day can hold (gym, home, and the ones that left the plan), for history lookups
+const exOfDay = (day) => (PROGRAM[day] ? PROGRAM[day].exercises.concat(HOME[day] ? HOME[day].exercises : [], RETIRED[day] || []) : []);
+// does this workout still show the plan from before PLAN_FROM
+function onOldPlan(week, day) {
+  if (!OLD_DAYS[day]) return false;
+  const date = plannedDate(week, day);
+  if (date && date < PLAN_FROM) return true;
+  const s = getSession(week, day), done = (s && s.exercises) || {};
+  return Object.keys(done).some((id) => SLOT[id] && SLOT[id].retired && doneSets(done[id]).length > 0);
+}
 // is this workout set to "Home", and which list does it show
 function isHome(week, day) { const s = getSession(week, day); return !!(s && s.home && HOME[day]); }
-function progOf(week, day) { return PROGRAM[day] ? (isHome(week, day) ? HOME[day] : PROGRAM[day]) : null; }
+function progOf(week, day) {
+  if (!PROGRAM[day]) return null;
+  const home = isHome(week, day);
+  return onOldPlan(week, day) ? OLD_PLAN[home ? 'home' : 'gym'][day] : home ? HOME[day] : PROGRAM[day];
+}
+// the exercise behind a card, with the sets and reps of the plan this workout shows
+function exNow(slot) {
+  const p = progOf(ui.week, ui.day), ex = p && p.exercises.find((x) => x.id === slot);
+  return ex || (SLOT[slot] ? SLOT[slot].ex : null);
+}
 const mvOf = (ex, variant) => variant || ex.name;           // movement = the picked variant / swap, else the program name
 const isAddedWeight = (mv) => /pull-?up|chin-?up|push-?up|\bdips?\b|knee raise|nordic|sissy|back extension|side-lying/i.test(mv);   // weight = added weight, 0 = bodyweight
+// Big lifts where the last rep should never be a fight: keep 1 rep spare on every set (bar over you, or heavy on legs and back).
+const keepsSpare = (mv) => /bench press|incline (dumbbell )?press|standing overhead|\bdips?\b|squat|leg press|lunge|step-up|deadlift/i.test(mv) && !/calf/i.test(mv);
 const workingSets = (ex, week) => week === DELOAD_WEEK ? Math.ceil(ex.sets / 2) : ex.sets;
 const bfAllowed = (ex, week) => ex.type === 'isolation' && ex.bf === true && week !== DELOAD_WEEK;
 const perSideLabel = (ex) => ex.perSide ? (/squat|lunge|\bleg\b/i.test(ex.name) ? 'per leg' : 'per side') : '';
@@ -2518,6 +2582,8 @@ function progression(ex, week, last) {
     if (ex.max && Math.max(...sets.map((s) => +s.w || 0)) + ex.inc > ex.max + 1e-9) return { kind: 'maxed' };
     return { kind: 'up' };
   }
+  const done = sets.filter((x) => (x.r || 0) > 0);
+  if (ex.newRange && done.length && done.reduce((a, x) => a + x.r, 0) / done.length < ex.reps[0]) return { kind: 'lighter' };
   return { kind: 'beat' };
 }
 function fmtSet(w, r, added) {
@@ -2576,7 +2642,10 @@ function allMovements() {
   const seen = new Map();
   for (const day of Object.keys(PROGRAM)) for (const ex of exOfDay(day)) for (const mv of (ex.alt || [ex.name])) if (!seen.has(mv)) seen.set(mv, true);
   for (const s of Object.values(state.sessions)) for (const e of Object.values((s && s.exercises) || {})) if (e && e.variant && !seen.has(e.variant)) seen.set(e.variant, true);
-  return Array.from(seen.keys()).map((mv) => ({ mv, n: movementHistory(mv).length }));
+  const gone = new Set();
+  for (const day of Object.keys(RETIRED)) for (const ex of RETIRED[day]) for (const mv of (ex.alt || [ex.name])) gone.add(mv);
+  for (const day of Object.keys(PROGRAM)) for (const ex of PROGRAM[day].exercises.concat(HOME[day].exercises)) for (const mv of (ex.alt || [ex.name])) gone.delete(mv);
+  return Array.from(seen.keys()).map((mv) => ({ mv, n: movementHistory(mv).length })).filter((m) => m.n > 0 || !gone.has(m.mv));
 }
 function sessionDoneCount(week, day) {
   const s = getSession(week, day);
@@ -2662,8 +2731,8 @@ function renderTrain(dir) {
   } else {
     const home = isHome(week, day);
     h += `<div class="seg mode-seg" role="group" aria-label="Where you train today"><button type="button" class="${home ? '' : 'on'}" data-act="setMode" data-m="gym" aria-pressed="${!home}">Gym</button><button type="button" class="${home ? 'on' : ''}" data-act="setMode" data-m="home" aria-pressed="${home}">Home</button></div>`;
-    if (home) h += '<div class="banner info"><span><strong>Home version:</strong> same muscles, about 45–60 min. Your dumbbells stop at 15 kg, so when a set gets easy, add reps or lower each rep over 3 seconds. Take every set to 1–2 reps short of failure.</span></div>';
-    if (week === DELOAD_WEEK) h += '<div class="banner deload"><strong>Deload week</strong><span>Half the sets, same weights, stop at 3–4 reps in reserve. No beyond-failure work.</span></div>';
+    if (home) h += '<div class="banner info"><span><strong>Home version:</strong> same muscles, about 45–60 min. Your dumbbells stop at 15 kg, so when a set gets easy, add reps or lower each rep over 3 seconds. Each exercise says how hard to push.</span></div>';
+    if (week === DELOAD_WEEK) h += '<div class="banner deload"><strong>Deload week</strong><span>Half the sets, same weights, stop 3–4 reps early. No beyond-failure work.</span></div>';
     h += prog.exercises.map((ex) => cardHtml(week, day, ex)).join('');
     const s = getSession(week, day);
     const dateVal = s ? s.date : (plannedDate(week, day) || todayISO());
@@ -2706,10 +2775,10 @@ function cardHtml(week, day, ex) {
   const title = ex.alt ? ex.name : (variant || ex.name);
   const swapped = !ex.alt && variant && variant !== ex.name;
 
-  const rule = deload ? 'RIR 3–4 · same weights'
-    : ex.type === 'compound' ? '1–2 RIR · never to failure'
+  const rule = deload ? 'Same weights, stop 3–4 reps early'
     : ex.type === 'neck' ? 'Light · never to failure'
-    : '1–2 RIR · last set to failure';
+    : keepsSpare(mv) ? 'Every set: stop when only 1 more rep would go'
+    : 'Stop 1 rep early. Last set: go until no clean rep is left';
 
   let lastLine;
   if (last) {
@@ -2725,6 +2794,7 @@ function cardHtml(week, day, ex) {
   let badge = '';
   if (p.kind === 'up') badge = `<button type="button" class="badge up" data-act="applyInc">↑ Add weight +${fmtKg(ex.inc)} kg <small>tap to fill</small></button>`;
   else if (p.kind === 'maxed') badge = `<p class="badge beat">${fmtKg(ex.max)} kg is your max at home: beat last time with more reps, or lower each rep over 3 seconds</p>`;
+  else if (p.kind === 'lighter') badge = `<p class="badge first">New goal: ${ex.reps[0]}–${ex.reps[1]} reps. Go a bit lighter than last time</p>`;
   else if (p.kind === 'beat') badge = '<p class="badge beat">Goal: beat last time (+1 rep on any set)</p>';
   else if (p.kind === 'first') badge = `<p class="badge first">First session: find a weight for ${ex.reps[0]}–${ex.reps[1]} reps</p>`;
   else badge = '<p class="badge dl">Deload: keep the weight, leave 3–4 reps in the tank</p>';
@@ -2818,7 +2888,7 @@ function bfHtml(ex, week, e) {
 function rerenderCard(slot) {
   const el = document.getElementById(`card-${slot}`);
   if (!el) return;
-  el.outerHTML = cardHtml(ui.week, ui.day, SLOT[slot].ex);
+  el.outerHTML = cardHtml(ui.week, ui.day, exNow(slot));
 }
 
 /* ---------------- check-in ---------------- */
@@ -3067,7 +3137,7 @@ function shiftDay(d) {
   go(w, DAY_KEYS[i], d);
 }
 function ctx(slot) {
-  const ex = SLOT[slot].ex;
+  const ex = exNow(slot);
   const variant = currentVariant(ui.week, ui.day, ex);
   return { ex, variant, lr: sidesOn(ex, mvOf(ex, variant)), last: findLast(ui.week, ui.day, ex, variant), e: getEx(ui.week, ui.day, ex.id) };
 }
@@ -3085,7 +3155,7 @@ function activateRow(row) {
   $$('.set-row', card).forEach((r) => r.classList.toggle('active', r === row));
   const old = card.querySelector('.steppers');
   if (old) old.remove();
-  row.insertAdjacentHTML('afterend', steppersHtml(SLOT[slot].ex, card.querySelector('.sets').classList.contains('lr')));
+  row.insertAdjacentHTML('afterend', steppersHtml(exNow(slot), card.querySelector('.sets').classList.contains('lr')));
 }
 function flashNeed(input, msg) {
   input.classList.remove('need'); void input.offsetWidth; input.classList.add('need');
@@ -3287,7 +3357,7 @@ function exerciseSheet(slot) {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) $$('.sheet svg').forEach((s) => s.pauseAnimations && s.pauseAnimations());
 }
 function applySwap(slot, v) {
-  const ex = SLOT[slot] && SLOT[slot].ex;
+  const ex = exNow(slot);
   if (!ex) return;
   const name = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 60);
   if (name === '__proto__') return;
@@ -3501,13 +3571,13 @@ document.addEventListener('click', async (ev) => {
     case 'reload': location.reload(); break;
     case 'applyInc': applyIncrement(slot); break;
     case 'bf': {
-      const e = ensureEx(ui.week, ui.day, SLOT[slot].ex);
+      const e = ensureEx(ui.week, ui.day, exNow(slot));
       e.bf.type = t.dataset.v;
       if (e.bf.type === 'none') e.bf.reps = 0;
       afterMutation(); rerenderCard(slot); break;
     }
     case 'bfr-': case 'bfr+': {
-      const e = ensureEx(ui.week, ui.day, SLOT[slot].ex);
+      const e = ensureEx(ui.week, ui.day, exNow(slot));
       e.bf.reps = Math.max(0, (+e.bf.reps || 0) + (act === 'bfr+' ? 1 : -1));
       const inp = card.querySelector('.bf-reps'); if (inp) inp.value = e.bf.reps || '';
       afterMutation(); break;
@@ -3578,7 +3648,7 @@ view.addEventListener('input', (ev) => {
   const el = ev.target;
   const card = el.closest('.card.ex');
   if (card) {
-    const ex = SLOT[card.dataset.slot].ex;
+    const ex = exNow(card.dataset.slot);
     if (el.classList.contains('w') || el.classList.contains('r')) {
       const i = +el.closest('.set-row').dataset.i;
       const e = ensureEx(ui.week, ui.day, ex), s = ensureSet(e, i);
@@ -3614,7 +3684,7 @@ document.addEventListener('change', (ev) => {
   const el = ev.target;
   if (el.classList.contains('variant') && el.closest('.card.ex')) {
     const slot = el.closest('.card.ex').dataset.slot;
-    ensureEx(ui.week, ui.day, SLOT[slot].ex).variant = el.value;
+    ensureEx(ui.week, ui.day, exNow(slot)).variant = el.value;
     delete ui.active[slot];
     afterMutation(); rerenderCard(slot); return;
   }
@@ -3628,7 +3698,7 @@ document.addEventListener('change', (ev) => {
     case 'setAwake': state.settings.keepAwake = el.checked; save(); if (el.checked) requestWake(); else releaseWake(); break;
     case 'importFile': { const f = el.files && el.files[0]; el.value = ''; if (f) doImport(f); break; }
     case 'sideToggle': {
-      const slot = ui.sheetSlot, ex = SLOT[slot] && SLOT[slot].ex;
+      const slot = ui.sheetSlot, ex = exNow(slot);
       if (!ex) break;
       const mv = mvOf(ex, currentVariant(ui.week, ui.day, ex));
       if (mv === '__proto__') break;
